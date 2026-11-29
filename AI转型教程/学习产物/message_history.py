@@ -18,30 +18,35 @@ class MessageHistory:
         self.__messages: List[Dict[str, Any]] = messages or []
         self.__usages: List[Dict[str, int]] = []
 
-    def add_system(self, content: str) -> None:
+    def add_system(self, content: str) -> Dict[str,str]:
         """添加系统消息。
 
         Args:
             content: 系统提示词内容。
         """
-        self.__messages.append({"role": "system", "content": content})
+        msg ={"role": "system", "content": content}
+        self.__messages.append(msg)
+        return msg
 
-    def add_user(self, content: str) -> None:
+    def add_user(self, content: str) -> Dict[str,str]:
         """添加用户消息。
 
         Args:
             content: 用户消息内容。
         """
-        self.__messages.append({"role": "user", "content": content})
+        msg = {"role": "user", "content": content}
+        self.__messages.append(msg)
+        return msg
 
-    def add_assistant(self, content: str, usage: Optional[Dict[str, int]] = None) -> None:
+    def add_assistant(self, content: str, usage: any = None) -> Dict[str,str]:
         """添加助手消息，并可选记录 usage。
 
         Args:
             content: 助手回复内容。
             usage: 模型返回的 token 统计信息，如 prompt_tokens、completion_tokens。
         """
-        self.__messages.append({"role": "assistant", "content": content})
+        msg = {"role": "assistant", "content": content}
+        self.__messages.append(msg)
         if usage:
             if isinstance(usage,dict):
                 self.__usages.append(usage)
@@ -51,6 +56,7 @@ class MessageHistory:
                     "prompt_tokens":usage.prompt_tokens,
                     "completion_tokens":usage.completion_tokens
                 })
+        return msg
 
     def del_last(self):
         '''删除最后一条消息'''
