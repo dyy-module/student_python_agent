@@ -1,14 +1,15 @@
 # 第06周 · 流式 Streaming + Function Calling
 
-> 与主计划的差异说明:本周对应修订版路线图「阶段2后段」(17周映射第06周),主题为流式Streaming、Function Calling,承接第05周国产大模型API(通义千问/DeepSeek/GLM)。**day42 为阶段2闸门**(里程碑口径:限时1h写「AI作文批改器」,含类+类型提示+流式,45分钟内完成);本周在此基线上并入 Function Calling 工具调用与回填,使闸门产物同时覆盖「流式+FC」两大阶段2核心能力,与主计划单一事实源保持一致。骨架固定产物「流式聊天机器人/FC助手/AI客服demo」映射为 stream_chat.py、fc_executor.py 与 multi_tools.py、assistant_cli.py。Day22 已解禁第三方库,本周产物使用 OpenAI 兼容 SDK(如 openai)与 requests,均为合规依赖;**所有 API key 一律从环境变量读取,零硬编码**。
+> 与主计划的差异说明:本周对应修订版路线图「阶段2后段」(17周映射第06周),主题为流式Streaming、Function Calling,承接第05周国产大模型API(通义千问/DeepSeek/GLM)。**day42 为阶段2闸门**(里程碑口径:限时1h写「AI作文批改器」,含类+类型提示+流式+至少一个 Function Calling 工具调用并回填,45分钟内完成;FC 并入闸门已于 2026-11-29 回写里程碑表与骨架总表),使闸门产物同时覆盖「流式+FC」两大阶段2核心能力,与主计划单一事实源保持一致。骨架固定产物「流式聊天机器人/FC助手/AI客服demo」映射为 stream_chat.py、fc_executor.py 与 multi_tools.py、assistant_cli.py。Day22 已解禁第三方库,本周产物使用 OpenAI 兼容 SDK(如 openai)与 requests,均为合规依赖;**所有 API key 一律从环境变量读取,零硬编码**。
 > 变更记录:首版(基于2026市场修订版生成)
+> v1.1(2026-11-29 第06周检测订正):①模型名 deepseek-chat→deepseek-flash(旧名2026-07-24停用,第05周 v1.1 已订正、本周连带漏改,演示6处);②DeepSeek 教材锚点由 platform 旧域(实测429反爬)切换已核验新域 api-docs.deepseek.com 专页:流式=Chat API 参考页 200(Streaming)段(chunk/delta/finish_reason/[DONE] 完整SSE示例,sitemap 证实无流式专页),FC=guides/tool_calls 专页(完整闭环;页内延迟加载/strict 模式属超前勿顺翻);③智谱两处锚点由 HTTP 介绍页(不讲 delta 消费、无工具内容)换 llms.txt 目录实测专页:capabilities/streaming(流式消息)与 capabilities/function-calling(工具调用,含3工具多工具+未知函数兜底);④撤掉3处不讲流式/FC 的 Datawhale 链接(_sidebar.md 实测无此章节,"大模型 API 调用"章名不存在);⑤廖雪峰/菜鸟根链接落到章节级:7.4 生成器 advanced/generator/index.html(站点侧栏目录推得,下一页7.5迭代器勿顺翻)、菜鸟 python3-iterator-generator.html;⑥全周补"勿顺翻"提醒(百炼 FC 页并行/强制工具调用节、DeepSeek tool_calls 页后半);⑦各日产出补现行交检口径"index.md 末两行自检";⑧Day36 补 [DONE] 认知行、"本日无超前内容"改高风险越界口径,Day36-40 代码块补"教学演示,非产物答案"标注;⑨day42 闸门 FC 要求已回写 00_验证规则与里程碑.md 与骨架总表(单一事实源)。所有替换 URL 均联网抓正文核验(2026-11-29)。
 > 本周产物约定:固定产物置于 学习产物/第06周/dayN/<文件名>.py;跟练 extra_*.py 放 学习产物/第06周/dayN/extra/;index.md 同目录;严禁混放。
 
 ## 本周概览
 
 - 主题:让大模型应用「边生成边输出」、并能「回头调用你的本地函数」——即流式 Streaming 与 Function Calling 两大阶段2核心能力。
 - 为什么对拿offer有用:Streaming 是 AI 应用体验的核心(打字机式逐字输出、首字延迟),第10周前端流式渲染(ReadableStream/SSE)直接复用、第13周 FastAPI SSE 服务化再深化;Function Calling 是 Agent/工具调用的基石,锚定第07周 RAG(把检索封装成工具)、第09周 Agent(Tool 编排/ReAct)、第12周工具调用可视化。两者是 JD 高频「大模型接入/Agent 开发/智能体」的直接考点,也是你「前端×LLM 交互层」差异化叙事的底层原理。
-- 教材使用策略:三家官方中文文档(DeepSeek / 阿里云百炼 / 智谱 GLM)的流式与 Function Calling 章节为主(60%)+ Datawhale llm-cookbook 与廖雪峰生成器速查(25%)+ 官方文档英文段与中文搜索词补漏(15%)。全程用 10 年 JS/TS 经验做映射式理解:Streaming≈ReadableStream/SSE/EventSource、逐块 yield≈JS 生成器/for-await、工具 schema≈TS 类型定义、Function Calling≈模型回调你注册的函数。
+- 教材使用策略:三家官方中文文档(DeepSeek / 阿里云百炼 / 智谱 GLM)的流式与 Function Calling 专页为主(60%)+ 廖雪峰生成器与菜鸟语法速查(25%)+ 官方文档英文段与中文搜索词补漏(15%)。全程用 10 年 JS/TS 经验做映射式理解:Streaming≈ReadableStream/SSE/EventSource、逐块 yield≈JS 生成器/for-await、工具 schema≈TS 类型定义、Function Calling≈模型回调你注册的函数。
 - 本周结束时应能做到:
   1. 用 `stream=True` 逐块接收并拼接大模型流式响应,读懂 delta、finish_reason 与结束标志。
   2. 用生成器(yield)封装流,实现逐字打印与中途中断,理解「消费方驱动」的惰性求值。
@@ -37,11 +38,11 @@
 - 逐块 chunk 接收:`for chunk in resp`
 - 增量提取:`chunk.choices[0].delta.content`(首块/末块可能为空或 None)
 - 拼接完整回复(边打印边累加到一个字符串)
-- 结束标志认知:finish_reason 与流自然结束
+- 结束标志认知:finish_reason 与流自然结束;原始 SSE 流以 `data: [DONE]` 收尾(SDK 已封装,无需手工处理,认知即可)
 
 ### 讲解
 
-结论先行:流式的本质是「服务端分块推送、客户端逐块消费」。开启 `stream=True` 后,`create()` 不再返回一个完整对象,而返回一个可迭代的流;每个 chunk 携带一小段增量文本(delta),你 `for` 遍历它、把 delta 实时打印,同时累加即可得到完整回复。key 必须从环境变量读,严禁写死。
+结论先行:流式的本质是「服务端分块推送、客户端逐块消费」。开启 `stream=True` 后,`create()` 不再返回一个完整对象,而返回一个可迭代的流;每个 chunk 携带一小段增量文本(delta),你 `for` 遍历它、把 delta 实时打印,同时累加即可得到完整回复。key 必须从环境变量读,严禁写死。下面代码为**教学演示,非产物答案**。
 
 ```python
 import os
@@ -52,7 +53,7 @@ client = OpenAI(
     base_url="https://api.deepseek.com",
 )
 resp = client.chat.completions.create(
-    model="deepseek-chat",
+    model="deepseek-flash",
     messages=[{"role": "user", "content": "用一句话讲讲什么是流式输出"}],
     stream=True,                       # 关键:开启流式
 )
@@ -66,9 +67,10 @@ print("\n---完整回复长度:", len(full))
 
 ### 教材与章节
 
-- 主教材:DeepSeek API 文档 — 流式输出(stream / SSE):https://platform.deepseek.com/api-docs/zh-cn/
-- 官方补充:智谱 GLM — HTTP 接口(流式说明):https://docs.bigmodel.cn/cn/guide/develop/http/introduction
-- 概念补充:Datawhale llm-cookbook — 大模型 API 调用:https://datawhalechina.github.io/llm-cookbook/
+- 主教材(流式响应格式真出处):DeepSeek Chat API 参考页 — 200(Streaming)响应段,chat.completion.chunk / delta.content / finish_reason / data: [DONE] 完整 SSE 示例(参数参考页,按需检索 Streaming 段勿通读):https://api-docs.deepseek.com/zh-cn/api/create-chat-completion
+- 官方补充(机制+Python 逐块消费示例):智谱 GLM — 流式消息专页(stream=True / delta / finish_reason / print(end="", flush=True) 全覆盖;页内 Python 示例用 zai-sdk,与 OpenAI 兼容 SDK 机制同构):https://docs.bigmodel.cn/cn/guide/capabilities/streaming.md
+- 模型名口径:DeepSeek 现用 deepseek-flash / deepseek-v4-pro;旧名 deepseek-chat 已于 2026-07-24 停用勿抄(详见第05周 Day30 教材段)
+- ⚠ 勿顺翻:Chat API 参考页的 tools/tool_choice 参数条目属 Day38 及【超前】项;智谱页的 stream_options 逐块用量统计属认知项,产物不要求
 - 中文搜索词:"大模型 流式输出 stream python"、"DeepSeek stream True 逐块"
 
 ### 时间分配
@@ -90,7 +92,7 @@ print("\n---完整回复长度:", len(full))
   - 流结束后另起一行 print 完整回复的字符数;用 try/except 捕获网络或鉴权异常并 print(不崩溃)
   - 必须覆盖行为:①首字到达即开始打印(体现流式)②空 delta 不报错③异常有兜底
   - 所用知识点清单:os.environ、OpenAI 兼容 SDK、messages、stream=True、for chunk 迭代、delta.content 提取、字符串拼接、len()、print(end/flush)、try/except、f-string、if
-- [ ] 补记 学习产物/第06周/day36/index.md:覆盖全部学习内容(代码块纯 Python 可运行)
+- [ ] 补记 学习产物/第06周/day36/index.md:覆盖全部学习内容(代码块纯 Python 可运行);末两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)
 
 ### JS→Python对照笔记
 
@@ -108,9 +110,9 @@ print("\n---完整回复长度:", len(full))
 
 | 学习内容 | 教材章节 | 当日产物 | 产物所用知识点 |
 | -------- | -------- | -------- | -------------- |
-| stream=True / 逐块 chunk / delta 提取 / 拼接 | DeepSeek-流式输出;智谱-HTTP;Datawhale | stream_chat.py | os.environ、SDK、messages、stream、for-chunk、delta、拼接、try/except、print |
+| stream=True / 逐块 chunk / delta 提取 / 拼接 | DeepSeek-Chat API 参考(Streaming段);智谱-流式消息 | stream_chat.py | os.environ、SDK、messages、stream、for-chunk、delta、拼接、try/except、print |
 
-【超前】标注集中区:本日无超前内容(async 异步流式、SSE 前端不涉及)。
+【超前】标注集中区:本日为高风险越界日——教材页内 tools/tool_choice 条目与 async 异步流式、SSE 前端均属【超前】(后两者第10/13周才教);想试请放 day36/beyond/ 隔离目录(放对目录即留痕),不写进交检产物。
 硬约束复查:仅用 day36 闭包 ✓ 第三方库合规(openai SDK,Day22 后允许)✓ key 零硬编码 ✓ ≤120行 ✓ extra 命名 ✓
 
 ---
@@ -131,13 +133,13 @@ print("\n---完整回复长度:", len(full))
 
 ### 讲解
 
-结论先行:把「拿流」这件事包进生成器,消费与生产就解耦了——生成器只管 yield 增量,消费方决定打印到哪、何时 break。惰性求值意味着不 for 就不产出,和 JS 生成器完全同构。中断只需在消费循环里 break,底层流随之停止被拉取。
+结论先行:把「拿流」这件事包进生成器,消费与生产就解耦了——生成器只管 yield 增量,消费方决定打印到哪、何时 break。惰性求值意味着不 for 就不产出,和 JS 生成器完全同构。中断只需在消费循环里 break,底层流随之停止被拉取。下面代码为**教学演示,非产物答案**。
 
 ```python
 def stream_text(client, prompt):
     """把流式响应封装成生成器:每来一块就 yield(≈ JS function*)"""
     resp = client.chat.completions.create(
-        model="deepseek-chat",
+        model="deepseek-flash",
         messages=[{"role": "user", "content": prompt}],
         stream=True,
     )
@@ -155,9 +157,10 @@ for piece in stream_text(client, "写一首关于秋天的两行小诗"):
 
 ### 教材与章节
 
-- 主教材:廖雪峰 Python — 生成器 / yield:https://liaoxuefeng.com/books/python/
-- 官方补充:DeepSeek API 文档 — 流式输出:https://platform.deepseek.com/api-docs/zh-cn/
-- 语法速查:菜鸟教程 Python3 生成器:https://www.runoob.com/python3/
+- 主教材(yield 生成器真出处):廖雪峰 Python — 7.4 生成器(yield 生成器函数/for 消费/惰性执行流程):https://liaoxuefeng.com/books/python/advanced/generator/index.html
+- 语法速查:菜鸟教程 — Python3 迭代器与生成器(yield/next/for/按需生成):https://www.runoob.com/python3/python3-iterator-generator.html
+- 官方补充(流式响应格式):DeepSeek Chat API 参考页 200(Streaming)段:https://api-docs.deepseek.com/zh-cn/api/create-chat-completion
+- ⚠ 勿顺翻:廖雪峰 7.4 下一页 7.5 迭代器(iter()/next()/Iterator 协议)不在闭包,勿顺翻;想试请放 day37/beyond/
 - 中文搜索词:"Python 生成器 yield 流式 逐块"、"大模型 stream 生成器 封装"
 
 ### 时间分配
@@ -179,7 +182,7 @@ for piece in stream_text(client, "写一首关于秋天的两行小诗"):
   - 支持中断:命中某关键词(如"。"或"停止")或累计字符超过上限即 `break`,并 print 中断原因
   - 必须覆盖行为:①生成器可被完整消费到底②中断后程序正常结束不报错③空 delta 被跳过
   - 所用知识点清单:def、yield 生成器、for 消费、break、if、字符串 in 判断、len()、stream=True、delta 提取、print(end/flush)、os.environ、try/except、f-string
-- [ ] 补记 学习产物/第06周/day37/index.md:覆盖全部学习内容
+- [ ] 补记 学习产物/第06周/day37/index.md:覆盖全部学习内容;末两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)
 
 ### JS→Python对照笔记
 
@@ -197,7 +200,7 @@ for piece in stream_text(client, "写一首关于秋天的两行小诗"):
 
 | 学习内容 | 教材章节 | 当日产物 | 产物所用知识点 |
 | -------- | -------- | -------- | -------------- |
-| 生成器 yield / 惰性消费 / 中断 / 打字机打印 | 廖雪峰-生成器;DeepSeek-流式;菜鸟 | stream_generator.py | def、yield、for、break、if、len、stream、delta、print、os.environ、try/except |
+| 生成器 yield / 惰性消费 / 中断 / 打字机打印 | 廖雪峰7.4生成器;菜鸟-迭代器与生成器;DeepSeek-Chat API 参考 | stream_generator.py | def、yield、for、break、if、len、stream、delta、print、os.environ、try/except |
 
 【超前】标注集中区:`async for` 异步流式消费属【超前】(第13周深化),本日仅用同步生成器,不要求 async。
 硬约束复查:仅用 day37 闭包 ✓ 第三方库合规 ✓ key 零硬编码 ✓ ≤120行 ✓ extra 命名 ✓
@@ -220,7 +223,7 @@ for piece in stream_text(client, "写一首关于秋天的两行小诗"):
 
 ### 讲解
 
-结论先行:Function Calling 的第一步是「用 JSON schema 把工具描述给模型」。模型不会执行,它只在需要时返回一个 tool_calls,里面写着想调用的函数名和参数(JSON 字符串)。今天的目标就是:声明工具 → 发请求 → 判断 tool_calls 是否存在 → 打印模型的调用意图。key 仍从环境变量读。
+结论先行:Function Calling 的第一步是「用 JSON schema 把工具描述给模型」。模型不会执行,它只在需要时返回一个 tool_calls,里面写着想调用的函数名和参数(JSON 字符串)。今天的目标就是:声明工具 → 发请求 → 判断 tool_calls 是否存在 → 打印模型的调用意图。key 仍从环境变量读。下面代码为**教学演示,非产物答案**。
 
 ```python
 tools = [
@@ -240,16 +243,16 @@ tools = [
     }
 ]
 resp = client.chat.completions.create(
-    model="deepseek-chat", messages=msgs, tools=tools
+    model="deepseek-flash", messages=msgs, tools=tools
 )
 tool_calls = resp.choices[0].message.tool_calls   # None 表示模型直接答复、不调用工具
 ```
 
 ### 教材与章节
 
-- 主教材:阿里云百炼 通义千问 — Function Calling:https://help.aliyun.com/zh/model-studio/qwen-function-calling
-- 官方补充:DeepSeek API 文档 — Function Calling / tools:https://platform.deepseek.com/api-docs/zh-cn/
-- 概念补充:Datawhale llm-cookbook:https://datawhalechina.github.io/llm-cookbook/
+- 主教材:阿里云百炼 通义千问 — Function Calling(tools schema / tool_calls / 回填全流程):https://help.aliyun.com/zh/model-studio/qwen-function-calling
+- 官方补充:DeepSeek — Tool Calls 专页(声明→识别→回填→二次请求完整闭环):https://api-docs.deepseek.com/zh-cn/guides/tool_calls
+- ⚠ 勿顺翻:百炼页"并行工具调用/强制工具调用(tool_choice)"两节与 DeepSeek 页"延迟加载/strict 模式/Responses API"均属【超前】(并行/tool_choice 本周仅认知,Agent 循环第09周),勿顺翻;想试请放 day38/beyond/
 - 中文搜索词:"Function Calling 工具调用 教程"、"大模型 tools schema 定义 python"
 
 ### 时间分配
@@ -271,7 +274,7 @@ tool_calls = resp.choices[0].message.tool_calls   # None 表示模型直接答�
   - 读取 `message.tool_calls`:非空时 print 出模型想调用的 function.name 与 arguments(原始 JSON 字符串);为 None 时 print 模型的直接文本答复
   - 必须覆盖行为:①两种消息都测到②能区分「要调工具」与「直接答」③arguments 原样打印(本日不解析、不执行)
   - 所用知识点清单:os.environ、SDK、messages、tools 的 dict/JSON schema、message.tool_calls 识别、if 分支、print、f-string、dict 取值
-- [ ] 补记 学习产物/第06周/day38/index.md:覆盖全部学习内容
+- [ ] 补记 学习产物/第06周/day38/index.md:覆盖全部学习内容;末两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)
 
 ### JS→Python对照笔记
 
@@ -289,7 +292,7 @@ tool_calls = resp.choices[0].message.tool_calls   # None 表示模型直接答�
 
 | 学习内容 | 教材章节 | 当日产物 | 产物所用知识点 |
 | -------- | -------- | -------- | -------------- |
-| tools schema / JSON Schema / tool_calls 识别 | 阿里云百炼-FC;DeepSeek-tools;Datawhale | fc_schema.py | os.environ、SDK、messages、tools dict、tool_calls 识别、if、print、dict 取值 |
+| tools schema / JSON Schema / tool_calls 识别 | 阿里云百炼-FC;DeepSeek-Tool Calls | fc_schema.py | os.environ、SDK、messages、tools dict、tool_calls 识别、if、print、dict 取值 |
 
 【超前】标注集中区:`tool_choice`(强制/锁定调用某工具)属【超前】,本日仅识别 tool_calls,不要求指定调用策略。
 硬约束复查:仅用 day38 闭包 ✓ 第三方库合规 ✓ key 零硬编码 ✓ ≤120行 ✓ extra 命名 ✓
@@ -312,7 +315,7 @@ tool_calls = resp.choices[0].message.tool_calls   # None 表示模型直接答�
 
 ### 讲解
 
-结论先行:执行工具的关键是「参数解析 + 结果回填」。arguments 是 JSON 字符串,`json.loads` 后用 `**` 解包传给本地函数;函数返回值必须以 `role="tool"` 且带对应 `tool_call_id` 追加进 messages,模型才能在二次请求里读到它、组织成人类可读的答复。缺一步模型都会「失忆」。
+结论先行:执行工具的关键是「参数解析 + 结果回填」。arguments 是 JSON 字符串,`json.loads` 后用 `**` 解包传给本地函数;函数返回值必须以 `role="tool"` 且带对应 `tool_call_id` 追加进 messages,模型才能在二次请求里读到它、组织成人类可读的答复。缺一步模型都会「失忆」。下面代码为**教学演示,非产物答案**。
 
 ```python
 import json
@@ -332,15 +335,16 @@ if msg.tool_calls:                       # 模型要求调用工具
         "content": result,
     })
     final = client.chat.completions.create(   # 二次请求 → 自然语言答复
-        model="deepseek-chat", messages=messages
+        model="deepseek-flash", messages=messages
     )
 ```
 
 ### 教材与章节
 
-- 主教材:阿里云百炼 通义千问 — Function Calling(执行与回填):https://help.aliyun.com/zh/model-studio/qwen-function-calling
-- 官方补充:智谱 GLM — 工具调用 / HTTP 接口:https://docs.bigmodel.cn/cn/guide/develop/http/introduction
-- 官方补充:DeepSeek API 文档 — Function Calling:https://platform.deepseek.com/api-docs/zh-cn/
+- 主教材:阿里云百炼 通义千问 — Function Calling(json.loads 解析 arguments / role=tool 回填 / 二次请求总结):https://help.aliyun.com/zh/model-studio/qwen-function-calling
+- 官方补充:智谱 GLM — 工具调用专页(json.loads / tool_call_id / 多工具与未知函数兜底):https://docs.bigmodel.cn/cn/guide/capabilities/function-calling.md
+- 官方补充:DeepSeek — Tool Calls 专页(assistant 的 tool_calls 消息须先 append 入列再回填,页内示例未演示 json.loads,解析看百炼/智谱页):https://api-docs.deepseek.com/zh-cn/guides/tool_calls
+- ⚠ 勿顺翻:百炼页并行/强制工具调用节、DeepSeek 页延迟加载/strict 模式属【超前】,勿顺翻
 - 中文搜索词:"Function Calling tool_calls 回填 role tool python"、"大模型 工具调用 二次请求"
 
 ### 时间分配
@@ -362,7 +366,7 @@ if msg.tool_calls:                       # 模型要求调用工具
   - 二次请求让模型基于工具结果给出自然语言答复,并可流式打印最终答复(复用 Day37 生成器)
   - 必须覆盖行为:①解析 arguments 不报错②回填消息含正确 tool_call_id③二次请求拿到含工具结果的答复④用 try/except 兜住解析或网络异常
   - 所用知识点清单:os.environ、SDK、messages 多轮、tools schema、tool_calls、json.loads、`**` 解包、本地函数(类型提示)、role=tool 回填、二次请求、stream 生成器、try/except、if、print
-- [ ] 补记 学习产物/第06周/day39/index.md:覆盖全部学习内容
+- [ ] 补记 学习产物/第06周/day39/index.md:覆盖全部学习内容;末两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)
 
 ### JS→Python对照笔记
 
@@ -403,7 +407,7 @@ if msg.tool_calls:                       # 模型要求调用工具
 
 ### 讲解
 
-结论先行:多工具的核心是「分派 + 校验」。用一张 dict 把工具名映射到本地函数,拿到 function.name 就 `REGISTRY.get(name)` 取函数、`**args` 调用,避免一长串 if/elif。模型给的参数不可全信,调用前要校验必填项与类型,未知工具或非法参数要返回可读的错误串回填给模型,而不是让程序崩溃。
+结论先行:多工具的核心是「分派 + 校验」。用一张 dict 把工具名映射到本地函数,拿到 function.name 就 `REGISTRY.get(name)` 取函数、`**args` 调用,避免一长串 if/elif。模型给的参数不可全信,调用前要校验必填项与类型,未知工具或非法参数要返回可读的错误串回填给模型,而不是让程序崩溃。下面代码为**教学演示,非产物答案**。
 
 ```python
 def get_weather(city: str) -> str:
@@ -427,9 +431,10 @@ def dispatch(name: str, arguments: str) -> str:
 
 ### 教材与章节
 
-- 主教材:阿里云百炼 通义千问 — Function Calling(多工具):https://help.aliyun.com/zh/model-studio/qwen-function-calling
-- 概念补充:Datawhale llm-cookbook:https://datawhalechina.github.io/llm-cookbook/
-- 官方补充:DeepSeek API 文档 — tools:https://platform.deepseek.com/api-docs/zh-cn/
+- 主教材(多工具+兜底真出处):智谱 GLM — 工具调用专页(3 工具 schema 列表 + 未知函数错误兜底):https://docs.bigmodel.cn/cn/guide/capabilities/function-calling.md
+- 官方补充:阿里云百炼 通义千问 — Function Calling(tool_call_id 对应多次调用意图):https://help.aliyun.com/zh/model-studio/qwen-function-calling
+- 官方补充:DeepSeek — Tool Calls 专页:https://api-docs.deepseek.com/zh-cn/guides/tool_calls
+- ⚠ 勿顺翻:百炼页"并行工具调用/强制工具调用"两节属【超前】(本日仅模型单选/顺序处理),勿顺翻
 - 中文搜索词:"大模型 多工具 Function Calling 注册表 分派"、"tool_calls 参数校验 python"
 
 ### 时间分配
@@ -452,7 +457,7 @@ def dispatch(name: str, arguments: str) -> str:
   - 用几条不同意图的用户消息(问天气/算数/问日期)分别请求,让模型自主选择工具,执行并把结果回填、二次请求打印最终答复
   - 必须覆盖行为:①模型对不同问题选对不同工具②非法参数不崩溃③错误信息回填给模型
   - 所用知识点清单:os.environ、SDK、messages、多 tools schema、tool_calls、dict 注册表、dict.get、`**` 解包、json.loads、try/except(ValueError/TypeError)、datetime、if、print、类型提示
-- [ ] 补记 学习产物/第06周/day40/index.md:覆盖全部学习内容
+- [ ] 补记 学习产物/第06周/day40/index.md:覆盖全部学习内容;末两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)
 
 ### JS→Python对照笔记
 
@@ -470,7 +475,7 @@ def dispatch(name: str, arguments: str) -> str:
 
 | 学习内容 | 教材章节 | 当日产物 | 产物所用知识点 |
 | -------- | -------- | -------- | -------------- |
-| 多工具 schema / 注册表分派 / 参数校验 | 阿里云百炼-FC 多工具;Datawhale;DeepSeek | multi_tools.py | dict 注册表、dict.get、`**` 解包、json.loads、try/except、datetime、tool_calls、messages、类型提示 |
+| 多工具 schema / 注册表分派 / 参数校验 | 智谱-FC 多工具;阿里云百炼-FC;DeepSeek-Tool Calls | multi_tools.py | dict 注册表、dict.get、`**` 解包、json.loads、try/except、datetime、tool_calls、messages、类型提示 |
 
 【超前】标注集中区:一次返回**多个 tool_calls 并行执行**、`tool_choice` 强制指定工具属【超前】,本日仅演示模型单选/顺序处理,不要求并行与强制策略。
 硬约束复查:仅用 day40 闭包 ✓ 第三方库合规 ✓ key 零硬编码 ✓ ≤120行 ✓ extra 命名 ✓
@@ -503,22 +508,23 @@ while True:
         break
     messages.append({"role": "user", "content": user})
     resp = client.chat.completions.create(
-        model="deepseek-chat", messages=messages, tools=tools
+        model="deepseek-flash", messages=messages, tools=tools
     )
     msg = resp.choices[0].message
     if msg.tool_calls:
         run_tools(messages, msg)          # 执行并回填(见 Day39/Day40,你来实现)
         resp = client.chat.completions.create(
-            model="deepseek-chat", messages=messages, tools=tools, stream=True
+            model="deepseek-flash", messages=messages, tools=tools, stream=True
         )
     print_stream(resp)                    # 流式打印最终答复(见 Day37,你来实现)
 ```
 
 ### 教材与章节
 
-- 主教材:阿里云百炼 通义千问 — Function Calling(综合):https://help.aliyun.com/zh/model-studio/qwen-function-calling
-- 官方补充:DeepSeek API 文档 — 流式 + tools:https://platform.deepseek.com/api-docs/zh-cn/
-- 综合回顾:廖雪峰 Python — 生成器 / 类 / 异常:https://liaoxuefeng.com/books/python/
+- 主教材:阿里云百炼 通义千问 — Function Calling("流式输出"节:FC+stream 组合真出处):https://help.aliyun.com/zh/model-studio/qwen-function-calling
+- 官方补充:DeepSeek — Chat API 参考页(Streaming段)与 Tool Calls 专页:https://api-docs.deepseek.com/zh-cn/api/create-chat-completion ;https://api-docs.deepseek.com/zh-cn/guides/tool_calls
+- 综合回顾(章节级指针):廖雪峰 7.4 生成器 https://liaoxuefeng.com/books/python/advanced/generator/index.html ;10.1 类和实例 https://liaoxuefeng.com/books/python/oop/class/index.html ;12.1 错误处理 https://liaoxuefeng.com/books/python/error-debug-test/error/index.html
+- ⚠ 勿顺翻:百炼页并行/强制工具调用节属【超前】;Agent 自动循环(ReAct)第09周才教,勿顺翻
 - 中文搜索词:"流式 Function Calling 命令行助手 python"、"大模型 多轮对话 messages 工具调用"
 
 ### 时间分配
@@ -540,7 +546,7 @@ while True:
   - 用 try/except 兜住网络/解析/鉴权异常,程序不崩溃;每步有清晰 print 提示(如"[调用工具] get_weather")
   - 必须覆盖行为:①多轮上下文被记住②至少一次工具被正确触发并回填③最终答复逐块流式可见④异常兜底
   - 所用知识点清单:class、类型提示、os.environ、SDK、messages 多轮、tools schema、tool_calls、dict 注册表、`**` 解包、json.loads、role=tool 回填、二次请求、stream 生成器、while/input/break、try/except、if、print、f-string
-- [ ] 补记 学习产物/第06周/day41/index.md:覆盖设计思路与全部学习内容
+- [ ] 补记 学习产物/第06周/day41/index.md:覆盖设计思路与全部学习内容;末两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)
 
 ### JS→Python对照笔记
 
