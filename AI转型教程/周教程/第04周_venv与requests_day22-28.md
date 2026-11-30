@@ -9,6 +9,7 @@
 > 变更记录:v1.5(2026-11-07 day27 教程检测+产物壳重生成,联网实测)——①Day27 主教材由书根目录(反模式:根目录不得当唯一锚点)升级为廖 13.1 文件读写具体小节(实测 200,正文真讲 open/with/read/write),速查行改为带复习日标注的具体小节清单(官方 re 页实测 200 含 findall/sub/search,官方 typing、廖 15/23.2 沿用 v1.1-v1.3 实测结论);②消除"列目录"矛盾信号:产出硬要求"遍历指定目录下多个 .md"但 os.listdir/glob 未正式教(周头仅口头识别),讲解/学习内容无出处——已在获取层就地补口径(硬编码文件名列表规避,或 os 作【超前】最小片段/放 beyond/,不判未教先用),属反模式第1/2条教程侧缺陷当场修(直接影响产出可执行性,白工风险);③day27 两个产物壳由 v3 旧版重生成 v3.1 指针壳(旧壳改写扩写教程题面致两处对不上、重列知识点与 URL、extra 壳自创≤60行),只动注释不涉实现(学习者尚未盲写)。连带登记:项目日≤150行与 00_验证规则"工作日≤120"存在口径差(周六项目日非"工作日"非"周日检测",两套文件互不覆盖),挂 README 呆账留 day28 对账统一;两行自检交检句与时间分配体例仍随全周批量。仅改教程文本/链接与产物壳,知识点排期未变。
 > 变更记录:v1.6(2026-11-07 day26 产物验收中学习者质疑经确认的排期订正)——**asyncio.gather 由【超前】转正式教学,落位 Day26**:原排期把"顺序vs并发区别"列为当日考点却禁产物实际使用 gather,属矛盾信号+判罚错配(学习者产物自发写 gather 对照并分析时序,反被按超前未留痕压分,违规在题面非人);且廖 23.2 原文并发示例即 gather,教材给了、首日不用属白工。新口径:gather 作"顺序vs并发区别"这一已计概念的语法载体(概念计数仍≤5,不违反种子规则12),create_task/Task 对象调度与 aiohttp 仍【超前】。改动:Day26 开篇/学习内容/讲解代码块/当日产出/JS对照/验收区,连带周头【超前】预警、Day27 两处、周尾累计清单。不改:Day28 闸门题面(gather 会写属加分不作通过线)、主计划与骨架(无 gather 粒度,无冲突)。验收口径同步:此前 day26 产物因 gather 所扣闭包分撤销,归因教程侧。仅改教程文本,其余知识点排期未变。
 > 变更记录:v1.7(2026-11-07 day26 验收争议订正)——Day26 产出硬项"额外:用 print 说明 time.sleep 阻塞后果"改为 print/注释均可:该条考点(阻塞卡死事件循环)已由"顺序vs并发"概念项覆盖,print 还是 # 属载体格式、无理解含量差异;原口径致误判扣分(学习者注释已答对仍被扣功能完整性分),属反模式第7条判罚错配,当场按白工条款收回。同批口径声明:格式类措辞差异不得单独作为验收靶子。仅改题面一句,知识点排期未变。
+> 变更记录:v1.8(2026-11-30 day35 对账批量补):①Day22/23/24/26/27 产出项补两行自检交检句(day25 已随 v1.3 补,销 README 2026-11-05 呆账);②Day25 知识点清单补半句"mypy 仅知晓(不装不考不要求)"(销轻三无项呆账)。仅改教程文本,知识点排期未变;历史产物不追补(壳已承载口径,验收不据此判学习者欠项)。
 > 本周产物约定:固定产物置于 学习产物/第04周/dayN/<文件名>.py;跟练 extra_*.py 放 学习产物/第04周/dayN/extra/;每日笔记 index.md 同目录;严禁混放。
 
 ## 本周概览
@@ -83,7 +84,7 @@ print("来自路径:", requests.__file__)     # 路径含 .venv 即证明隔离�
   - 用 try/except 捕获 ImportError:若 requests 未安装,print 友好提示(提醒先激活 .venv 再 pip install),程序不崩溃
   - python env_check.py 在激活的 .venv 内直接跑通,每步有 print
   - 所用知识点清单:import、第三方库 requests(day22 解禁)、`__version__`/`__file__` 属性、try/except(ImportError)、with open/for line in f/strip(week03 文件闭包)、print、f-string
-- [ ] 补记 学习产物/第04周/day22/index.md:覆盖全部学习内容,记录建环境/装包/freeze 的终端命令(代码块纯 Python 可运行,终端命令用文本标注不混入 .py)
+- [ ] 补记 学习产物/第04周/day22/index.md:覆盖全部学习内容,记录建环境/装包/freeze 的终端命令(代码块纯 Python 可运行,终端命令用文本标注不混入 .py),末尾写两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)
 
 ### JS→Python对照笔记
 
@@ -167,7 +168,7 @@ except requests.exceptions.RequestException as e:
   - 演示一次带查询参数(params)的 GET,print 拼接后的最终 URL
   - 用 try/except 分别捕获 Timeout 与 RequestException,print 友好错误信息,程序不崩溃
   - 所用知识点清单:requests.get、params、timeout、status_code、headers、text、`.json()`、requests.exceptions(Timeout/RequestException)、try/except、字符串切片、print、f-string
-- [ ] 补记 学习产物/第04周/day23/index.md:覆盖全部学习内容
+- [ ] 补记 学习产物/第04周/day23/index.md:覆盖全部学习内容,末尾写两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)
 
 ### JS→Python对照笔记
 
@@ -245,7 +246,7 @@ print("切分:", re.split(r"[\s,]+", text))               # 按空白/逗号切
   - 用 re.sub 完成两件事:去掉 HTML 标签、把手机号中间四位脱敏为 *,各 print 结果
   - 用 re.split 按空白/标点把文本切成词列表并 print 数量
   - 所用知识点清单:re.findall、re.search、re.sub、re.split、分组 group()、字符类与量词、原始字符串 r""、str 方法、for、len、print、f-string
-- [ ] 补记 学习产物/第04周/day24/index.md:覆盖全部学习内容
+- [ ] 补记 学习产物/第04周/day24/index.md:覆盖全部学习内容,末尾写两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)
 
 ### JS→Python对照笔记
 
@@ -325,7 +326,7 @@ print(total([1, 2, 3]), find({"n": "Li"}, "n"), twice(lambda v: v + 1, 5))
   - 定义 3-4 个函数并写**完整**类型提示(例如:求平均值(参数 List[int]、返回 float)、按条件过滤(参数 List + Callable 谓词、返回 List)、词频统计(参数 List[str]、返回 Dict[str, int])、安全取值(找不到返回 None 故标 Optional))
   - 主流程用一组示例数据调用这些函数并 print 结果
   - 额外演示:故意传入类型不符的值,print 说明"程序仍运行"(印证类型提示运行时不强制)
-  - 所用知识点清单:from typing import Optional/List/Dict/Callable、参数与返回值注解、def、lambda、推导式、dict.get、len/sum、print、f-string
+  - 所用知识点清单:from typing import Optional/List/Dict/Callable、参数与返回值注解、def、lambda、推导式、dict.get、len/sum、print、f-string;mypy 仅知晓(不装不考不要求,2026-11-30 对账补)
 - [ ] 补记 学习产物/第04周/day25/index.md:覆盖全部学习内容;末两行自检照旧(①我说不出出处的知识点;②学了但没落进任何行为的知识点)
 
 ### JS→Python对照笔记
@@ -411,7 +412,7 @@ asyncio.run(main())                   # 手动启动事件循环
   - 再追加**并发对照段**:用 `await asyncio.gather(...)` 一次性调度这些协程,print 观察输出交叠、总耗时≈最长者(与顺序段串行时序形成对照);更细的 create_task/Task 对象调度属【超前】,不在本日要求内
   - 额外:说明"若把 time.sleep 换成阻塞会发生什么"——print 或注释写明均可(2026-11-07 v1.7 订正:验收看说法正确性,载体格式不作硬项;不引入 time 模块)
   - 所用知识点清单:async def、await、asyncio.sleep、asyncio.run、asyncio.gather、协程返回值、print、f-string
-- [ ] 补记 学习产物/第04周/day26/index.md:覆盖全部学习内容
+- [ ] 补记 学习产物/第04周/day26/index.md:覆盖全部学习内容,末尾写两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)
 
 ### JS→Python对照笔记
 
@@ -493,7 +494,7 @@ print(process_batch(["<b>标题</b>", "<i>正文</i>"]))
   - 健壮性:用 try/except 保证单个文件读/写/解析失败时 print 警告并跳过,不中断整批处理
   - python markdown_batch_processor.py 可跑通,演示"多文件读入→清洗→批量写出→汇总"完整闭环
   - 所用知识点清单:文件读写(open/with,week03)、异常全体系(week03)、re(sub/search/findall)、typing(List/Optional 等)、for/推导式、str 方法、可选 requests、可选 asyncio、print、f-string
-- [ ] 补记 学习产物/第04周/day27/index.md:覆盖分层设计思路与全部学习内容
+- [ ] 补记 学习产物/第04周/day27/index.md:覆盖分层设计思路与全部学习内容,末尾写两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)
 
 ### JS→Python对照笔记
 

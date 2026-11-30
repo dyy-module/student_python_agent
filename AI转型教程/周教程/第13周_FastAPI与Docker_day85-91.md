@@ -3,6 +3,7 @@
 > 与主计划的差异说明:本周严格对应修订版路线图「阶段5前段」(17周映射第13周),主题为 FastAPI(路由/依赖注入/Pydantic/SSE 流式接口)、Docker(镜像/容器/Dockerfile)、docker-compose(多服务编排)与项目拆分。本周把第10-12周前端对接的后端正式**服务化 + 容器化**,直接支撑主计划作品集**项目1「商品知识库导购问答」(FastAPI + 向量库 + React SSE 流式)**的后端与上线,是第14周云端部署的地基。周闸门为 day91「本地一键起全链路(前端→FastAPI→LLM/RAG)」;阶段5 正式闸门在 day98(第14周末)。FastAPI/Docker/docker-compose 均在本周首教,与 reference 日程表第13周完全一致,不增删。
 > 变更记录:首版(基于2026市场修订版生成)。
 > 变更记录:2026-10-26 uv 引入预登记(学习者决策,待第13周检测时落地):uv(Astral 出品,pip+venv drop-in 加速替代)不进第04周 day22,正式落位本周——day85 主线仍 venv+pip(概念地基),加一行 uv 对照注记(`uv venv`/`uv pip install` 同构命令);day88 Dockerfile 增选做 `uv pip install --system` 提速构建变体。锚点=Astral 官方文档 docs.astral.sh/uv(需人工核验,现体系无中文 A 级教程页)。缘起见第04周 day22 排期讨论。
+> 变更记录:2026-11-30(day35 对账批量订正):DeepSeek 旧域 platform.deepseek.com 切换为已核验官方域 api-docs.deepseek.com(同第05周 v1.1③ 口径,销 README 2026-11-15 跨周呆账);仅改教材链接,知识点排期未变。
 > 本周产物约定:固定产物置于 学习产物/第13周/dayN/,含 .py 与 Dockerfile / docker-compose.yml / requirements.txt / .dockerignore / .env.example;跟练统一命名 extra_* 放入 学习产物/第13周/dayN/extra/ 子目录,严禁混放;每日笔记为同目录 index.md。**大模型 key 一律从环境变量读取、零硬编码、不写进代码与镜像**(.env 不入库、被 .dockerignore 排除,compose 用 env_file 注入)。
 
 ## 本周概览
@@ -236,7 +237,7 @@ def chat(s=Depends(get_settings)):         # Depends 注入配置(≈ 中间件/
 ### 教材与章节
 
 - 主教材/视频(A级,已核验):黑马 FastAPI https://yun.itheima.com/course/1084.html
-- 速查:FastAPI 官方中文文档(依赖注入)https://fastapi.tiangolo.com/zh/ ;国产大模型官方文档(A级)DeepSeek https://platform.deepseek.com/api-docs/zh-cn/ 、阿里云百炼通义千问 https://help.aliyun.com/zh/model-studio/qwen-function-calling 、智谱 GLM https://docs.bigmodel.cn/cn/guide/develop/http/introduction
+- 速查:FastAPI 官方中文文档(依赖注入)https://fastapi.tiangolo.com/zh/ ;国产大模型官方文档(A级)DeepSeek https://api-docs.deepseek.com/zh-cn/ 、阿里云百炼通义千问 https://help.aliyun.com/zh/model-studio/qwen-function-calling 、智谱 GLM https://docs.bigmodel.cn/cn/guide/develop/http/introduction
 - 语法速查:菜鸟教程 Python3 https://www.runoob.com/python3/ ;搜索词「FastAPI 依赖注入 Depends 中文」
 
 ### 时间分配

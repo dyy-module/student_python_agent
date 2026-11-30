@@ -2,6 +2,7 @@
 
 > 与主计划的差异说明:本周严格对应修订版路线图「阶段3前段」(17周映射第07周),是 RAG 与 Agent 工程化的起点。据 2026 市场修订版,RAG + 向量库(Milvus/Chroma/Faiss)是 AI 应用岗 JD 的硬门槛技能,国产大模型优先(通义千问/DeepSeek/GLM);主题为 LangChain、LCEL、向量数据库、RAG 全链路(加载→切分→向量化→检索→生成)、Dify/Coze 入门,均与 reference 日程表第07周首教项完全一致。Day22 第三方库解禁点已过,本周在 venv 内 pip 安装 langchain/chromadb 等并写入 requirements.txt。闸门为 day49 周检测(命令行独立跑通最小 RAG 问答闭环)。据主计划第七节执行规范,每日 7h;据备案提醒,国内可访问 demo 需备案(周期 2-4 周),本周(RAG 阶段)即提交。
 > 变更记录:首版(基于2026市场修订版生成)。
+> 变更记录:2026-11-30(day35 对账批量订正):DeepSeek 旧域 platform.deepseek.com 切换为已核验官方域 api-docs.deepseek.com(同第05周 v1.1③ 口径,销 README 2026-11-15 跨周呆账);仅改教材链接,知识点排期未变。
 > 本周产物约定:固定产物置于 学习产物/第07周/dayN/<文件名>.py;跟练统一命名 extra_*.py 放入 学习产物/第07周/dayN/extra/ 子目录,严禁混放;每日笔记为同目录 index.md。
 
 ## 本周概览
@@ -57,7 +58,7 @@ print(chain.invoke({"topic": "向量数据库"}))  # 一次调用走完 填模�
 - 主教材:尚硅谷 LangChain 从入门到实战(A级)— LangChain 基础与 LCEL 表达式语言章节:https://www.atguigu.com/video/346/
 - 官方文档速查:LangChain Python 官方文档(LCEL / Prompt Template / Output Parsers):https://python.langchain.com/ ;检索词"LCEL 管道 教程 中文"、"ChatPromptTemplate 用法"。
 - 概念补充:Datawhale LLM 入门教程(A级)— 大模型应用与链式调用:https://datawhalechina.github.io/llm-cookbook/
-- 模型接入(国产,api_key 环境变量):阿里云百炼通义千问 https://help.aliyun.com/zh/model-studio/qwen-function-calling ;DeepSeek https://platform.deepseek.com/api-docs/zh-cn/ ;智谱 GLM https://docs.bigmodel.cn/cn/guide/develop/http/introduction
+- 模型接入(国产,api_key 环境变量):阿里云百炼通义千问 https://help.aliyun.com/zh/model-studio/qwen-function-calling ;DeepSeek https://api-docs.deepseek.com/zh-cn/ ;智谱 GLM https://docs.bigmodel.cn/cn/guide/develop/http/introduction
 
 ### 时间分配
 
@@ -371,7 +372,7 @@ print(answer)   # 模型基于检索到的资料作答,而非凭空生成
 - 主教材:尚硅谷 LangChain 从入门到实战(A级)— RAG 综合案例章节:https://www.atguigu.com/video/346/
 - 官方文档速查:LangChain Python 官方文档(RAG / Retrieval QA):https://python.langchain.com/ ;检索词"RAG 全链路 检索增强生成 中文 实战"。
 - 概念补充:Datawhale LLM 入门教程(A级)— RAG 原理:https://datawhalechina.github.io/llm-cookbook/
-- 模型接入(国产,api_key 环境变量):DeepSeek https://platform.deepseek.com/api-docs/zh-cn/ ;智谱 GLM https://docs.bigmodel.cn/cn/guide/develop/http/introduction ;阿里云百炼 https://help.aliyun.com/zh/model-studio/qwen-function-calling
+- 模型接入(国产,api_key 环境变量):DeepSeek https://api-docs.deepseek.com/zh-cn/ ;智谱 GLM https://docs.bigmodel.cn/cn/guide/develop/http/introduction ;阿里云百炼 https://help.aliyun.com/zh/model-studio/qwen-function-calling
 
 ### 时间分配
 

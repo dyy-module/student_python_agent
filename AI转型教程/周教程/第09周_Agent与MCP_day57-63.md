@@ -2,6 +2,7 @@
 
 > 与主计划的差异说明:本周严格对应修订版路线图「阶段3后段」(17周映射第09周,day57-63),**day63 为阶段3闸门**(量化标准以骨架第09周/里程碑表为准:个人知识库问答系统对 10 个测试问题 ≥7 个回答合理且引用正确)。据《00_主计划_2026市场修订版》,Agent 工程化被列为**第一优先**(智联《2026人工智能产业人才发展报告》:AI 智能体开发需求同比 +244%),本周主题为 Agent(ReAct)/Tool/Memory/LangGraph 入门/MCP(认知级),与 reference 日程表第09周首教清单完全一致。Day22 已过,第三方库解禁,本周可在 venv 内 pip 安装 langchain/langgraph(须写 requirements.txt)。MCP 本周仅作认知(识别概念/用途/生态,不动手实现协议)。
 > 变更记录:首版(基于2026市场修订版生成)。
+> 变更记录:2026-11-30(day35 对账批量订正):DeepSeek 旧域 platform.deepseek.com 切换为已核验官方域 api-docs.deepseek.com(同第05周 v1.1③ 口径,销 README 2026-11-15 跨周呆账);仅改教材链接,知识点排期未变。
 > 本周产物约定:固定产物置于 学习产物/第09周/dayN/<文件名>.py;跟练统一命名 extra_*.py 放入 学习产物/第09周/dayN/extra/ 子目录,严禁混放;每日笔记为同目录 index.md。产物 .py 一律由学习者本人盲写,AI 不代写(讲解代码块仅为教学演示,非产物答案)。
 
 ## 本周概览
@@ -144,7 +145,7 @@ REGISTRY = {"get_weather": get_weather}   # 名称→函数,供 Agent 按名调�
 ### 教材与章节
 
 - 主教材/视频:尚硅谷 LangChain(Agent/Tool 章节,A级):https://www.atguigu.com/video/346/
-- 工具/参数 schema(A级):阿里云百炼 Function Calling:https://help.aliyun.com/zh/model-studio/qwen-function-calling ;DeepSeek API 文档(function calling/tool 定义):https://platform.deepseek.com/api-docs/zh-cn/
+- 工具/参数 schema(A级):阿里云百炼 Function Calling:https://help.aliyun.com/zh/model-studio/qwen-function-calling ;DeepSeek API 文档(function calling/tool 定义):https://api-docs.deepseek.com/zh-cn/
 - 搜索词:"LangChain Tool 自定义工具 教程"、"大模型 工具 参数 schema 中文"
 
 ### 时间分配
