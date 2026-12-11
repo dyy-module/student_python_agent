@@ -1,0 +1,35 @@
+# 学习产物共享模块的可编辑安装配置
+# 用法: 在学习产物目录下执行  .venv\Scripts\python.exe -m pip install -e .
+# 之后 config / message_history / my_chat / my_client 在任意目录、任意深度的脚本中均可直接 import
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "learning-common"
+version = "0.1.0"
+description = "17周教程学习产物的共享模块(客户端封装/对话历史/配置)"
+requires-python = ">=3.10"
+dependencies = [
+    "openai==3.51.0",
+    "pydantic==2.14.3",
+    "python-dotenv==1.2.4",
+    "requests==2.34.2",
+]
+
+[tool.hatch.build.targets.wheel]
+include = [
+    "config.py",
+    "message_history.py",
+    "my_chat.py",
+    "my_client.py",
+]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "config.py",
+    "message_history.py",
+    "my_chat.py",
+    "my_client.py",
+    "pyproject.toml",
+]

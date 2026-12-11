@@ -4,7 +4,7 @@
 助手消息的 token 统计，以及基于 token 限制的上下文截断。
 """
 
-from typing import List, Dict, Optional, Any
+from typing import Any, Dict, List  # noqa: UP035
 
 
 class MessageHistory:
@@ -18,17 +18,17 @@ class MessageHistory:
         self.__messages: List[Dict[str, Any]] = messages or []
         self.__usages: List[Dict[str, int]] = []
 
-    def add_system(self, content: str) -> Dict[str,str]:
+    def add_system(self, content: str) -> Dict[str, str]:
         """添加系统消息。
 
         Args:
             content: 系统提示词内容。
         """
-        msg ={"role": "system", "content": content}
+        msg = {"role": "system", "content": content}
         self.__messages.append(msg)
         return msg
 
-    def add_user(self, content: str) -> Dict[str,str]:
+    def add_user(self, content: str) -> Dict[str, str]:
         """添加用户消息。
 
         Args:
@@ -38,7 +38,7 @@ class MessageHistory:
         self.__messages.append(msg)
         return msg
 
-    def add_assistant(self, content: str, usage: any = None) -> Dict[str,str]:
+    def add_assistant(self, content: str, usage: any = None) -> Dict[str, str]:
         """添加助手消息，并可选记录 usage。
 
         Args:
@@ -48,18 +48,20 @@ class MessageHistory:
         msg = {"role": "assistant", "content": content}
         self.__messages.append(msg)
         if usage:
-            if isinstance(usage,dict):
+            if isinstance(usage, dict):
                 self.__usages.append(usage)
             else:
-                self.__usages.append({
-                    "total_tokens":usage.total_tokens,
-                    "prompt_tokens":usage.prompt_tokens,
-                    "completion_tokens":usage.completion_tokens
-                })
+                self.__usages.append(
+                    {
+                        "total_tokens": usage.total_tokens,
+                        "prompt_tokens": usage.prompt_tokens,
+                        "completion_tokens": usage.completion_tokens,
+                    }
+                )
         return msg
 
     def del_last(self):
-        '''删除最后一条消息'''
+        """删除最后一条消息"""
         self.__messages.pop()
 
     def get(self) -> List[Dict[str, str]]:

@@ -1,14 +1,14 @@
+from functools import wraps
+
 from my_client import creat_client
 from openai import (
+    APIConnectionError,
     AuthenticationError,
-    RateLimitError,
     BadRequestError,
     InternalServerError,
-    APIConnectionError,
     OpenAIError,
+    RateLimitError,
 )
-from typing import Tuple, Optional
-from functools import wraps
 
 
 def askai_cache(func):
@@ -31,8 +31,10 @@ def askai_cache(func):
             return None, "模型服务歇菜了，请稍后重试"
         except APIConnectionError:
             return None, "网络连接失败，请检测网络"
-        except Exception as err:
-            return None, f"未知错误：{str(err)}"
+        except OpenAIError as err:
+            return None, f"大模型未知错误：{err}"
+        except Exception as err:  # noqa: BLE001
+            return None, f"未知错误：{err}"
 
     return wrapper
 
@@ -49,7 +51,17 @@ class MyChat:
         pass
 
     @askai_cache
-    def ask_create(self, msgs, model=None, response_type=None, temperature=None):
+    def ask_create(
+        self,
+        msgs,
+        *,
+        model=None,
+        response_type=None,
+        temperature=None,
+        stream=False,
+        stream_options=None,
+        max_tokens=None,
+    ):
         """调度ai,处理报错，返回结果"""
 
         res = self.client.chat.completions.create(
@@ -57,6 +69,9 @@ class MyChat:
             messages=msgs,
             response_format={"type": response_type or "text"},
             temperature=temperature or 0.6,
+            stream=stream,
+            stream_options=stream_options,
+            max_tokens=max_tokens,
         )
         return res
 
