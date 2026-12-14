@@ -3,6 +3,7 @@
 > 与主计划的差异说明:本周对应修订版路线图「阶段2后段」(17周映射第06周),主题为流式Streaming、Function Calling,承接第05周国产大模型API(通义千问/DeepSeek/GLM)。**day42 为阶段2闸门**(里程碑口径:限时1h写「AI作文批改器」,含类+类型提示+流式+至少一个 Function Calling 工具调用并回填,45分钟内完成;FC 并入闸门已于 2026-11-29 回写里程碑表与骨架总表),使闸门产物同时覆盖「流式+FC」两大阶段2核心能力,与主计划单一事实源保持一致。骨架固定产物「流式聊天机器人/FC助手/AI客服demo」映射为 stream_chat.py、fc_executor.py 与 multi_tools.py、assistant_cli.py。Day22 已解禁第三方库,本周产物使用 OpenAI 兼容 SDK(如 openai)与 requests,均为合规依赖;**所有 API key 一律从环境变量读取,零硬编码**。
 > 变更记录:首版(基于2026市场修订版生成)
 > v1.1(2026-11-29 第06周检测订正):①模型名 deepseek-chat→deepseek-flash(旧名2026-07-24停用,第05周 v1.1 已订正、本周连带漏改,演示6处);②DeepSeek 教材锚点由 platform 旧域(实测429反爬)切换已核验新域 api-docs.deepseek.com 专页:流式=Chat API 参考页 200(Streaming)段(chunk/delta/finish_reason/[DONE] 完整SSE示例,sitemap 证实无流式专页),FC=guides/tool_calls 专页(完整闭环;页内延迟加载/strict 模式属超前勿顺翻);③智谱两处锚点由 HTTP 介绍页(不讲 delta 消费、无工具内容)换 llms.txt 目录实测专页:capabilities/streaming(流式消息)与 capabilities/function-calling(工具调用,含3工具多工具+未知函数兜底);④撤掉3处不讲流式/FC 的 Datawhale 链接(_sidebar.md 实测无此章节,"大模型 API 调用"章名不存在);⑤廖雪峰/菜鸟根链接落到章节级:7.4 生成器 advanced/generator/index.html(站点侧栏目录推得,下一页7.5迭代器勿顺翻)、菜鸟 python3-iterator-generator.html;⑥全周补"勿顺翻"提醒(百炼 FC 页并行/强制工具调用节、DeepSeek tool_calls 页后半);⑦各日产出补现行交检口径"index.md 末两行自检";⑧Day36 补 [DONE] 认知行、"本日无超前内容"改高风险越界口径,Day36-40 代码块补"教学演示,非产物答案"标注;⑨day42 闸门 FC 要求已回写 00_验证规则与里程碑.md 与骨架总表(单一事实源)。所有替换 URL 均联网抓正文核验(2026-11-29)。
+> v1.2(2026-12-14 day37 验收闭环订正,学习者确认):①删 Day37 跟练 extra_stream_join.py——统计块数/累加全文与 day36 主产物及 extra_stream_count 重复、实时打印即主产物本体,唯一增量"先攒后打"认知价值低;换题方案(暂停恢复/生成器独立性)已被学习者 index.md 自主 demo 覆盖,按"不制造白工"原则直接删除,Day42 对账清单同步删行;②Day37 教材段勿顺翻补"菜鸟页只读『生成器』半页,前半『迭代器』节不在闭包"(合页页内越界风险,2026-12-11 检测 P2);③Day37 产出补 try/except 兜底 bullet(与所用知识点清单同步,检测 P2);④周头【超前】预警补生成器 send/throw/close 与迭代器协议归属:探索项,close() 可作中断后资源清理的可选工程项(自愿落地不判越界,day37 学习者已正确应用并笔记留痕,消除三无项)。
 > 本周产物约定:固定产物置于 学习产物/第06周/dayN/<文件名>.py;跟练 extra_*.py 放 学习产物/第06周/dayN/extra/;index.md 同目录;严禁混放。
 
 ## 本周概览
@@ -22,7 +23,7 @@
 
 本周新增(首教):**流式 Streaming**(stream=True 开启、逐块 chunk 接收、delta.content 提取、拼接完整回复、生成器 yield 封装与消费、打字机式 print(end="", flush=True)、结束标志 finish_reason/[DONE]、中断 break);**Function Calling**(tools 的 JSON schema 定义、function 的 name/description/parameters、tool_calls 识别、json.loads 解析 arguments、role=tool 回填、二次请求、多工具注册表分派、参数校验)。
 
-【超前】预警:多工具**并行调用**(一次返回多个 tool_calls 并行执行)、**tool_choice** 强制指定(required/锁定某函数)、**Agent 循环**(ReAct 规划-调用-观察多轮自动迭代,第09周才教)、**SSE/前端流式渲染**(EventSource/fetch 流,第10周才教)、**async 异步流式**(asyncio + async for,第13周 FastAPI 服务化时深化)——本周仅作认知或【超前】最小片段出现并标注,不作正式教学,产物不得依赖。
+【超前】预警:多工具**并行调用**(一次返回多个 tool_calls 并行执行)、**tool_choice** 强制指定(required/锁定某函数)、**Agent 循环**(ReAct 规划-调用-观察多轮自动迭代,第09周才教)、**SSE/前端流式渲染**(EventSource/fetch 流,第10周才教)、**async 异步流式**(asyncio + async for,第13周 FastAPI 服务化时深化)、**生成器 send/throw/close 与迭代器协议**(iter()/__iter__/__next__,探索项;close() 可作中断后资源清理的可选工程项,自愿落地不判越界)——本周仅作认知或【超前】最小片段出现并标注,不作正式教学,产物不得依赖。
 
 ---
 
@@ -160,7 +161,7 @@ for piece in stream_text(client, "写一首关于秋天的两行小诗"):
 - 主教材(yield 生成器真出处):廖雪峰 Python — 7.4 生成器(yield 生成器函数/for 消费/惰性执行流程):https://liaoxuefeng.com/books/python/advanced/generator/index.html
 - 语法速查:菜鸟教程 — Python3 迭代器与生成器(yield/next/for/按需生成):https://www.runoob.com/python3/python3-iterator-generator.html
 - 官方补充(流式响应格式):DeepSeek Chat API 参考页 200(Streaming)段:https://api-docs.deepseek.com/zh-cn/api/create-chat-completion
-- ⚠ 勿顺翻:廖雪峰 7.4 下一页 7.5 迭代器(iter()/next()/Iterator 协议)不在闭包,勿顺翻;想试请放 day37/beyond/
+- ⚠ 勿顺翻:廖雪峰 7.4 下一页 7.5 迭代器(iter()/next()/Iterator 协议)不在闭包,勿顺翻;菜鸟页只读「生成器」半页,前半「迭代器」节不在闭包勿读;想试请放 day37/beyond/
 - 中文搜索词:"Python 生成器 yield 流式 逐块"、"大模型 stream 生成器 封装"
 
 ### 时间分配
@@ -180,6 +181,7 @@ for piece in stream_text(client, "写一首关于秋天的两行小诗"):
   - 定义生成器函数(如 `stream_text(prompt)`):内部 `stream=True` 请求,`for chunk` 逐块 `yield` 非空 delta
   - 主流程用 `for piece in stream_text(...)` 消费,打字机式 `print(end="", flush=True)`
   - 支持中断:命中某关键词(如"。"或"停止")或累计字符超过上限即 `break`,并 print 中断原因
+  - 用 try/except 兜住网络或鉴权异常并 print(不崩溃)
   - 必须覆盖行为:①生成器可被完整消费到底②中断后程序正常结束不报错③空 delta 被跳过
   - 所用知识点清单:def、yield 生成器、for 消费、break、if、字符串 in 判断、len()、stream=True、delta 提取、print(end/flush)、os.environ、try/except、f-string
 - [ ] 补记 学习产物/第06周/day37/index.md:覆盖全部学习内容;末两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)
@@ -194,7 +196,7 @@ for piece in stream_text(client, "写一首关于秋天的两行小诗"):
 
 ### 跟练清单(放extra/)
 
-- extra_stream_join.py:用生成器产出增量,消费方把它们累加成完整文本并统计块数,最后一次性 print 全文与统计,对比「实时打印」与「先攒后打」两种消费方式。
+- 本日无跟练:原 extra_stream_join.py 因与主产物/day36 跟练冗余,经学习者确认于 2026-12-14 删除(见周头变更记录 v1.2)。
 
 ### 当日验收(合规区)
 
@@ -605,7 +607,7 @@ while True:
 
 1. 产物核对(逐项 ✅/❌/⚠️):
    - day36/stream_chat.py ☐ day36/extra/extra_stream_count.py ☐ day36/index.md ☐
-   - day37/stream_generator.py ☐ day37/extra/extra_stream_join.py ☐ day37/index.md ☐
+   - day37/stream_generator.py ☐ day37/index.md ☐
    - day38/fc_schema.py ☐ day38/extra/extra_tool_def.py ☐ day38/index.md ☐
    - day39/fc_executor.py ☐ day39/extra/extra_calc_tool.py ☐ day39/index.md ☐
    - day40/multi_tools.py ☐ day40/extra/extra_tool_registry.py ☐ day40/index.md ☐

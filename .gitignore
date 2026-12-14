@@ -10,3 +10,4 @@ pyvenv.cfg
 .venv
 settings.json
 *output*
+Resume

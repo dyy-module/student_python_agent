@@ -1,18 +1,15 @@
-# ===== day28 阶段1闸门·周检测任务说明 v3(45min 限时盲写,不看教材/不看本周往期产物) =====
-# 文件:news_summary.py | ≤180 行(周末检测放宽) | 第三方库:requests 可用(day22 已解禁)
-#
-# 【需求】新闻摘要生成器:requests 抓取 → re 清洗提取 → 输出摘要,三合一
-#   1 用 requests 抓取一个自选公开新闻页面/接口(GET,必须设 timeout,检查 status_code 为 200 再继续)
-#   2 用 re 从返回文本清洗并提取正文或标题(如去 HTML 标签、抽取标题/关键段落),至少用到 findall/search/sub 中的一种以上
-#   3 基于提取结果生成摘要(如取前 N 个字符或前若干句),print 输出摘要与其字符数
-#   4 用 try/except 兜底网络异常(Timeout/RequestException)与解析异常,任一环节失败都 print 友好提示且程序不崩溃
-#   5 主流程跑通一次完整"抓取→清洗→摘要→输出",每步有 print
-#   通过标准:45min 内完成、一次跑通无未捕获异常、requests(GET+status_code+timeout)与 re(≥一处提取/替换)用法正确、摘要非空且来自真实抓取、异常分支有兜底、仅用截至 day28 闭包、可用 requests、≤180 行
-#   闸门附加:能在 index.md 讲清 Python 与 JS 至少三处差异(建议 包管理 venv/pip vs npm、typing 运行时不强制 vs TS 编译期强制、asyncio.run 手动启动 vs JS 事件循环内建)
-# 【可用知识点】requests(day23)、re(day24)、typing(day25,可选)、asyncio(day26,可选)、week03 文件/异常、字符串切片、for/推导式、print、f-string
-# 【越界→隔离目录】禁 import json(未首教);aiohttp/httpx/asyncio.gather/aiofiles 属【超前】;限时盲写以"跑通主路径"为先,别在本次尝试超前项
-# 【教材·只读N节】检测期间不翻教材;订正阶段回查:requests 廖雪峰页、re 官方页 https://docs.python.org/zh-cn/3/library/re.html
-# 【交检】45min 计时;python news_summary.py 一次跑通;每步 print;异常拔网也不崩;index.md 写满三处 Python vs JS 差异 + 末两行自检
+# ===== day28 阶段1闸门·产物任务说明 v3.1(45min 限时盲写,不看教材/不看本周往期产物;实现由你本人盲写于下方) =====
+# 文件:news_summary.py | 位置:day28\ | ≤180 行(周日检测) | requests 可用(day22 已解禁)
+# 【题目·对齐教程】下 5 条逐字抄自周教程 Day28「周检测」任务原文;通过标准/补救方案见同节(不重列)
+#   1 用 requests 抓取一个自选公开新闻页面/接口(GET,必须设 timeout,检查 status_code 为 200 再继续)。
+#   2 用 re 从返回文本中清洗并提取正文或标题(如去 HTML 标签、抽取标题/关键段落),至少用到 findall/search/sub 中的一种以上。
+#   3 基于提取结果生成摘要(如取前 N 个字符或前若干句),print 输出摘要与其字符数。
+#   4 用 try/except 兜底网络异常(Timeout/RequestException)与解析异常,任一环节失败都 print 友好提示且程序不崩溃。
+#   5 主流程跑通一次完整"抓取→清洗→摘要→输出",每步有 print。
+#   闸门附加:能口头/在 index.md 讲清 Python 与 JS 的至少三处差异(建议:包管理 venv/pip vs npm、类型 typing 运行时不强制 vs TS 编译期强制、异步 asyncio.run 手动启动 vs JS 事件循环内建)
+# 【越界→隔离目录】import json 未首教;aiohttp/httpx/create_task/aiofiles 属【超前】,欲试放 day28/beyond/(gather 已于 day26 转正,非越界)
+# 【教材·只读】检测期间不翻教材;订正阶段回查 Day23/Day24「教材与章节」段(不在此重列)
+# 【交检】45min 计时、python news_summary.py 一次跑通、每步 print、拔网也不崩;index.md 写 JS 三差异 + 末两行自检(①说不出出处写"无";②学了没落进行为)
 # ================= 以下开始限时盲写(壳不得改动下方实现行) =================
 import requests
 import re

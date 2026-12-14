@@ -57,7 +57,7 @@
 | day25 | typed_stats.py ✅ | extra_typed_funcs.py ✅ | ✅ 两行自检 | ✅ EXIT=0;beyond/notes.md 在位 |
 | day26 | async_demo.py ✅ | extra_coroutine.py ✅ | ✅ 两行自检 | ✅ EXIT=0;beyond/asyncio.md 留痕 |
 | day27 | markdown_batch_processor.py ✅(137行≤150 项目日口径) + output/(16个清洗结果) ✅ | extra_md_stats.py ✅ | ✅ 两行自检 | ✅ EXIT=0 |
-| day28 | news_summary.py ✅(摘要已 print 字符数 len;read_utl/clean_html_to_md 失败返回 '' 契约,拔网不崩) + weekly-issue-416.md(运行产物) ✅ | extra_remediary_links.py 纯注释壳(待盲写,非欠项) | ✅ 两行自检①②已填(asyncio)+JS三差异已填+「今日主题」已填;「本周对账」非教程硬项(占位自创,2026-11-12 改为README指针) | ✅ 直跑 EXIT=0(GBK 控制台 print » 会 UnicodeEncodeError,属环境加固非逻辑崩) |
+| day28 | news_summary.py ✅(摘要已 print 字符数 len;read_utl/clean_html_to_md 失败返回 '' 契约,拔网不崩) + weekly-issue-416.md(运行产物) ✅ | extra_api_compare.py 纯注释壳(待盲写,非欠项;2026-12-14 第04周 v1.9:旧 extra_remediary_links 壳与闸门题面高度同构已废,改 JSON 接口角度,教程 Day28 补跟练清单为单一出处) | ✅ 两行自检①②已填(asyncio)+JS三差异已填+「今日主题」已填;「本周对账」非教程硬项(占位自创,2026-11-12 改为README指针) | ✅ 直跑 EXIT=0(GBK 控制台 print » 会 UnicodeEncodeError,属环境加固非逻辑崩) |
 
 ### 本次对账结论
 - 固定产物 21 项全部在位;13 个 .py(含 extra)批量实跑 EXIT=0。
