@@ -61,6 +61,7 @@ class MyChat:
         stream=False,
         stream_options=None,
         max_tokens=None,
+        tools=None,
     ):
         """调度ai,处理报错，返回结果"""
 
@@ -72,6 +73,7 @@ class MyChat:
             stream=stream,
             stream_options=stream_options,
             max_tokens=max_tokens,
+            tools=tools or [],
         )
         return res
 

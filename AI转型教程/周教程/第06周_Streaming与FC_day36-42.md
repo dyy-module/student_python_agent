@@ -4,6 +4,9 @@
 > 变更记录:首版(基于2026市场修订版生成)
 > v1.1(2026-11-29 第06周检测订正):①模型名 deepseek-chat→deepseek-flash(旧名2026-07-24停用,第05周 v1.1 已订正、本周连带漏改,演示6处);②DeepSeek 教材锚点由 platform 旧域(实测429反爬)切换已核验新域 api-docs.deepseek.com 专页:流式=Chat API 参考页 200(Streaming)段(chunk/delta/finish_reason/[DONE] 完整SSE示例,sitemap 证实无流式专页),FC=guides/tool_calls 专页(完整闭环;页内延迟加载/strict 模式属超前勿顺翻);③智谱两处锚点由 HTTP 介绍页(不讲 delta 消费、无工具内容)换 llms.txt 目录实测专页:capabilities/streaming(流式消息)与 capabilities/function-calling(工具调用,含3工具多工具+未知函数兜底);④撤掉3处不讲流式/FC 的 Datawhale 链接(_sidebar.md 实测无此章节,"大模型 API 调用"章名不存在);⑤廖雪峰/菜鸟根链接落到章节级:7.4 生成器 advanced/generator/index.html(站点侧栏目录推得,下一页7.5迭代器勿顺翻)、菜鸟 python3-iterator-generator.html;⑥全周补"勿顺翻"提醒(百炼 FC 页并行/强制工具调用节、DeepSeek tool_calls 页后半);⑦各日产出补现行交检口径"index.md 末两行自检";⑧Day36 补 [DONE] 认知行、"本日无超前内容"改高风险越界口径,Day36-40 代码块补"教学演示,非产物答案"标注;⑨day42 闸门 FC 要求已回写 00_验证规则与里程碑.md 与骨架总表(单一事实源)。所有替换 URL 均联网抓正文核验(2026-11-29)。
 > v1.2(2026-12-14 day37 验收闭环订正,学习者确认):①删 Day37 跟练 extra_stream_join.py——统计块数/累加全文与 day36 主产物及 extra_stream_count 重复、实时打印即主产物本体,唯一增量"先攒后打"认知价值低;换题方案(暂停恢复/生成器独立性)已被学习者 index.md 自主 demo 覆盖,按"不制造白工"原则直接删除,Day42 对账清单同步删行;②Day37 教材段勿顺翻补"菜鸟页只读『生成器』半页,前半『迭代器』节不在闭包"(合页页内越界风险,2026-12-11 检测 P2);③Day37 产出补 try/except 兜底 bullet(与所用知识点清单同步,检测 P2);④周头【超前】预警补生成器 send/throw/close 与迭代器协议归属:探索项,close() 可作中断后资源清理的可选工程项(自愿落地不判越界,day37 学习者已正确应用并笔记留痕,消除三无项)。
+> v1.3(2026-12-15 day38 检测订正):①Day38 讲解补 `tool_calls[0].function.name` / `.arguments` 取值路径与 None 分支的 `message.content`(原讲解只到 `tool_calls = ...` 为止,产出却硬性要求打印二者=教-用缺口;schema 写法同步压缩,代码块仍守 ≤20 行);②Day38 学习内容与周头首教清单补"取值路径"一条(消除弱三无项);③Day38 教材段补边界:百炼页 json.loads 解析/role=tool 回填/二次请求属 Day39、流式输出节属 Day41,DeepSeek 页新增 Anthropic API 与"在对话中间插入工具调用"属【超前】,并注明 None 分支出处(DeepSeek 样例未演示);④Day38 产出补封装适配口径——实测 `my_chat.py` 的 `ask_create` 无 tools 形参,本日允许直接用 client 或改造既有封装(不算越界);⑤Day38 跟练 extra_tool_def.py 改写为 extra_schema_doctor.py(原题与主产物 schema 定义高度重复、练习价值低且预支 Day40 多工具),改为离线缺陷诊断:写 3 个有缺陷的 schema 并 print「缺陷点→误判/报错→修正」,不发请求、不解析、不执行;Day42 对账清单同步改名;⑥Day38 index.md 要求补"代码块纯 Python 可运行"(与 Day36 措辞对齐)。核验日期 2026-12-15(两条 A 级文档均 200 且覆盖性复核)。
+> v1.4(2026-12-16 day39 检测订正):①Day39 跟练 extra_calc_tool.py 改写为 extra_backfill_probe.py(原题与主产物 fc_executor.py 子技能 100% 重复、仅换工具名,且预支 Day40 的 add 工具,按"extra 与主产物区分度"规范必须改写;新题为离线回填探针:3 条 tool_calls 样例含脏 arguments,不发请求,练解析兜底 + ** 解包 + 回填 messages 显式打印 + tool_call_id 自检),Day42 对账清单同步改名;②Day39 教材段勿顺翻补 4 项边界(DeepSeek 页 Anthropic API / Responses API / 在对话中间插入工具调用;两页样例思考开关参数 extra_body thinking / enable_thinking;智谱页 tool_choice 与「实践建议」节;百炼页示例遍历全部 tool_calls 属超前、本日只取 tool_calls[0]);③周头首教清单补 tool_call_id(与周尾累计清单对齐,消除弱三无项),Day39 产出知识点清单同步;④Day37/39/40/41 产出 index.md 要求补"代码块纯 Python 可运行"(v1.3 只补了 Day36/Day38,属连带漏改);⑤Day39 产出"复用 Day37 生成器"补迁移提示(day37 的 stream_text 是 prompt 驱动、内部自建请求,本日二次请求要传含 tool 回填的完整 messages,需改签名或另写接受 messages 的生成器,改造既有封装不算越界);⑥Day39 教材段 DeepSeek 条目补引「在对话中间插入工具调用」节末的 Chat Completion API 配对规则(assistant tool_calls 消息后必须紧跟 tool_call_id 匹配的 tool 消息,API 校验配对并拒绝重复 ID),智谱条目注 GLM 端点需 extra_body={"tool_stream": True}(百炼页有说明、智谱 FC 页未讲);⑦Day39 JS 对照补"调用侧 ** 解包与周02 学的 **kwargs 形参同一语法"(抽象范围词归属登记,不得据此判学习者违规),学习内容措辞由 `**kwargs` 订正为 `**` 解包参数字典、验收表知识点列同步补 tool_call_id。核验日期 2026-12-16(三条 A 级文档均 200 且逐条 grep 覆盖性复核)。
+> v1.5(2026-12-16 day39 复检订正):①Day39 跟练 extra_backfill_probe.py 题面"自检 tool_call_id 与 call.id 是否一致"改为"逐条比对 tool 消息的 tool_call_id 与样例的 call.id 是否一致并 print 结论(其中一条故意把 tool_call_id 写成与 call.id 不一致的值,自检必须报出不一致,并对照 DeepSeek 页配对规则说明接口会怎么反应)"——原自检在正确实现下恒为真、零信息量,属白工(触发"规则不逐日膨胀"①),改后自检才探得到理解;extra 壳题面同步逐字更新;②Day39 教材段勿顺翻清单把 DeepSeek 页「在对话中间插入工具调用」整节移出,改为"该节仅读末尾 Chat Completion API 配对规则一段(该节其余 Responses API 的 function_call/call_id 配对、tool_addition/tool_search 属超前)"——原措辞与同段"该节末尾配对规则是本日回填顺序的权威出处"互斥(矛盾信号);fc_executor 壳勿顺翻栏同步;③Day39 产出"并可流式打印最终答复(…需改签名或另写…)"改为"若选择流式打印最终答复,则复用 Day37 生成器(…)"——与学习内容"可流式"的软口径统一(必须覆盖行为 4 条不含流式);fc_executor 壳第 7 行同步逐字更新。核验日期 2026-12-16(DeepSeek 页配对规则原文今日复抓确认;百炼页 json.loads/role=tool/tool_call_id/二次请求覆盖性复核)。
 > 本周产物约定:固定产物置于 学习产物/第06周/dayN/<文件名>.py;跟练 extra_*.py 放 学习产物/第06周/dayN/extra/;index.md 同目录;严禁混放。
 
 ## 本周概览
@@ -21,7 +24,7 @@
 
 基础类型(int/float/str/bool/None)、print/input、f-string、if/elif/else、for/while/range/enumerate/break/continue、字符串切片与方法、list/tuple/dict/set、推导式、生成器表达式、random、datetime、def/docstring、参数全体系(含 *args/**kwargs)、lambda、map/filter、模块与包、import、闭包、nonlocal、装饰器概念(周01-02);class/继承/super/多态/魔术方法/isinstance/type、open/with/文件模式、try/except/else/finally/raise/自定义异常(周03);venv/pip/requirements.txt、requests、正则 re、类型提示 typing、asyncio 认知(周04);大模型 SDK(OpenAI 兼容客户端)、环境变量读 key(os.environ,零硬编码)、Chat API(messages 多轮上下文/system-user-assistant 角色)、Prompt 工程、结构化输出 JSON Mode、json.loads/json.dumps(周05)。
 
-本周新增(首教):**流式 Streaming**(stream=True 开启、逐块 chunk 接收、delta.content 提取、拼接完整回复、生成器 yield 封装与消费、打字机式 print(end="", flush=True)、结束标志 finish_reason/[DONE]、中断 break);**Function Calling**(tools 的 JSON schema 定义、function 的 name/description/parameters、tool_calls 识别、json.loads 解析 arguments、role=tool 回填、二次请求、多工具注册表分派、参数校验)。
+本周新增(首教):**流式 Streaming**(stream=True 开启、逐块 chunk 接收、delta.content 提取、拼接完整回复、生成器 yield 封装与消费、打字机式 print(end="", flush=True)、结束标志 finish_reason/[DONE]、中断 break);**Function Calling**(tools 的 JSON schema 定义、function 的 name/description/parameters、tool_calls 识别、`tool_calls[0].function.name` 与 `.arguments` 取值路径、json.loads 解析 arguments、role=tool 回填(带 tool_call_id)、二次请求、多工具注册表分派、参数校验)。
 
 【超前】预警:多工具**并行调用**(一次返回多个 tool_calls 并行执行)、**tool_choice** 强制指定(required/锁定某函数)、**Agent 循环**(ReAct 规划-调用-观察多轮自动迭代,第09周才教)、**SSE/前端流式渲染**(EventSource/fetch 流,第10周才教)、**async 异步流式**(asyncio + async for,第13周 FastAPI 服务化时深化)、**生成器 send/throw/close 与迭代器协议**(iter()/__iter__/__next__,探索项;close() 可作中断后资源清理的可选工程项,自愿落地不判越界)——本周仅作认知或【超前】最小片段出现并标注,不作正式教学,产物不得依赖。
 
@@ -184,7 +187,7 @@ for piece in stream_text(client, "写一首关于秋天的两行小诗"):
   - 用 try/except 兜住网络或鉴权异常并 print(不崩溃)
   - 必须覆盖行为:①生成器可被完整消费到底②中断后程序正常结束不报错③空 delta 被跳过
   - 所用知识点清单:def、yield 生成器、for 消费、break、if、字符串 in 判断、len()、stream=True、delta 提取、print(end/flush)、os.environ、try/except、f-string
-- [ ] 补记 学习产物/第06周/day37/index.md:覆盖全部学习内容;末两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)
+- [ ] 补记 学习产物/第06周/day37/index.md:覆盖全部学习内容(代码块纯 Python 可运行);末两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)
 
 ### JS→Python对照笔记
 
@@ -222,38 +225,34 @@ for piece in stream_text(client, "写一首关于秋天的两行小诗"):
 - description 写清楚,模型据此判断何时调用
 - 请求带上 tools,读回 `resp.choices[0].message.tool_calls`
 - tool_calls 为 None(直接答复)vs 非空(要求调用工具)的分支识别
+- 取值路径:非空时读 `tool_calls[0].function.name` 与 `.arguments`(arguments 是 JSON 字符串,本日只原样打印、不解析);为 None 时取 `message.content`(取值方式同 Day30)
 
 ### 讲解
 
 结论先行:Function Calling 的第一步是「用 JSON schema 把工具描述给模型」。模型不会执行,它只在需要时返回一个 tool_calls,里面写着想调用的函数名和参数(JSON 字符串)。今天的目标就是:声明工具 → 发请求 → 判断 tool_calls 是否存在 → 打印模型的调用意图。key 仍从环境变量读。下面代码为**教学演示,非产物答案**。
 
 ```python
-tools = [
-    {
-        "type": "function",
-        "function": {
-            "name": "get_weather",
-            "description": "查询指定城市的当前天气",  # 描述清晰,模型据此决定何时调用
-            "parameters": {                        # ≈ TS 接口的类型定义
-                "type": "object",
-                "properties": {
-                    "city": {"type": "string", "description": "城市名,如 杭州"}
-                },
-                "required": ["city"],
-            },
-        },
-    }
-]
-resp = client.chat.completions.create(
-    model="deepseek-flash", messages=msgs, tools=tools
-)
-tool_calls = resp.choices[0].message.tool_calls   # None 表示模型直接答复、不调用工具
+tools = [{"type": "function", "function": {              # 工具声明(≈TS 类型定义)
+    "name": "get_weather",
+    "description": "查询指定城市的当前天气",              # 模型据此决定何时调用
+    "parameters": {"type": "object", "required": ["city"],
+                   "properties": {"city": {"type": "string"}}},
+}}]
+msgs = [{"role": "user", "content": "杭州今天天气怎么样"}]   # 一条明显需要工具的消息
+resp = client.chat.completions.create(model="deepseek-flash", messages=msgs, tools=tools)
+msg = resp.choices[0].message
+if msg.tool_calls:                                        # 非空 = 模型要求调用工具
+    call = msg.tool_calls[0]
+    print(call.function.name, call.function.arguments)    # arguments 是 JSON 字符串,本日不解析
+else:                                                     # None = 模型直接答复
+    print(msg.content)                                    # 取值方式同 Day30
 ```
 
 ### 教材与章节
 
-- 主教材:阿里云百炼 通义千问 — Function Calling(tools schema / tool_calls / 回填全流程):https://help.aliyun.com/zh/model-studio/qwen-function-calling
-- 官方补充:DeepSeek — Tool Calls 专页(声明→识别→回填→二次请求完整闭环):https://api-docs.deepseek.com/zh-cn/guides/tool_calls
+- 主教材:阿里云百炼 通义千问 — Function Calling(tools schema / tool_calls 识别 / tool_calls is None 直接答复分支 / function.name+arguments 取值):https://help.aliyun.com/zh/model-studio/qwen-function-calling
+- 官方补充:DeepSeek — Tool Calls 专页(非思考模式样例:声明→识别→回填→二次请求完整闭环;样例未演示 tool_calls 为 None 的分支,该分支看百炼页快速开始示例):https://api-docs.deepseek.com/zh-cn/guides/tool_calls
+- ⚠ 本日读到「识别 tool_calls」为止:百炼页的 json.loads 解析 arguments / role=tool 回填 / 二次请求属 Day39、流式输出节属 Day41,勿顺翻;DeepSeek 页的 Anthropic API 与「在对话中间插入工具调用」亦属【超前】;两页样例里的思考开关参数(extra_body thinking / enable_thinking)本日不需要,勿抄
 - ⚠ 勿顺翻:百炼页"并行工具调用/强制工具调用(tool_choice)"两节与 DeepSeek 页"延迟加载/strict 模式/Responses API"均属【超前】(并行/tool_choice 本周仅认知,Agent 循环第09周),勿顺翻;想试请放 day38/beyond/
 - 中文搜索词:"Function Calling 工具调用 教程"、"大模型 tools schema 定义 python"
 
@@ -270,13 +269,13 @@ tool_calls = resp.choices[0].message.tool_calls   # None 表示模型直接答�
 ### 当日产出
 
 - [ ] 编写 学习产物/第06周/day38/fc_schema.py:工具声明与调用意图识别(≤120行)
-  - 从环境变量读 key,零硬编码
+  - 从环境变量读 key,零硬编码;复用 my_chat.py 的 `ask_create` 时它没有 tools 形参(实测),本日二选一:直接用 `client.chat.completions.create(..., tools=tools)`,或给 `ask_create` 增补 tools 形参(改造既有封装不算越界)
   - 定义 1 个工具的 JSON schema(如 get_weather,含 name/description/parameters,parameters 内含 required)
   - 构造一条明显需要工具的用户消息(如"杭州今天天气怎么样")与一条不需要工具的消息(如"你好"),分别带 tools 发请求
   - 读取 `message.tool_calls`:非空时 print 出模型想调用的 function.name 与 arguments(原始 JSON 字符串);为 None 时 print 模型的直接文本答复
   - 必须覆盖行为:①两种消息都测到②能区分「要调工具」与「直接答」③arguments 原样打印(本日不解析、不执行)
   - 所用知识点清单:os.environ、SDK、messages、tools 的 dict/JSON schema、message.tool_calls 识别、if 分支、print、f-string、dict 取值
-- [ ] 补记 学习产物/第06周/day38/index.md:覆盖全部学习内容;末两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)
+- [ ] 补记 学习产物/第06周/day38/index.md:覆盖全部学习内容(代码块纯 Python 可运行);末两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)
 
 ### JS→Python对照笔记
 
@@ -288,7 +287,7 @@ tool_calls = resp.choices[0].message.tool_calls   # None 表示模型直接答�
 
 ### 跟练清单(放extra/)
 
-- extra_tool_def.py:再定义 2 个工具 schema(如 get_time、calculate),组成 tools 列表并逐个 print 其结构,体会 schema 的写法规范。
+- extra_schema_doctor.py:写 3 个"看着能跑但会误事"的工具 schema(①description 缺失或含糊 ②required 漏写必填项 ③properties 的参数名与 required 不一致或 type 写错),逐个 print「缺陷点 → 模型可能怎么误判 / 接口会怎么报错 → 修正后的 schema」;不发请求、不解析 arguments、不执行工具(本日边界)。
 
 ### 当日验收(合规区)
 
@@ -310,7 +309,7 @@ tool_calls = resp.choices[0].message.tool_calls   # None 表示模型直接答�
 ### 学习内容
 
 - 解析 `tool_calls[0].function.arguments`(JSON 字符串 → `json.loads` 成 dict)
-- 路由到本地真实函数执行(用 `**kwargs` 解包参数)
+- 路由到本地真实函数执行(用 `**` 解包参数字典)
 - 把 assistant 的 tool_calls 消息与执行结果以 `role="tool"` 回填 messages(带 tool_call_id)
 - 二次请求:让模型基于工具结果生成自然语言答复(可流式)
 - 完整四步闭环:声明 → 识别 → 执行回填 → 再问
@@ -344,9 +343,9 @@ if msg.tool_calls:                       # 模型要求调用工具
 ### 教材与章节
 
 - 主教材:阿里云百炼 通义千问 — Function Calling(json.loads 解析 arguments / role=tool 回填 / 二次请求总结):https://help.aliyun.com/zh/model-studio/qwen-function-calling
-- 官方补充:智谱 GLM — 工具调用专页(json.loads / tool_call_id / 多工具与未知函数兜底):https://docs.bigmodel.cn/cn/guide/capabilities/function-calling.md
-- 官方补充:DeepSeek — Tool Calls 专页(assistant 的 tool_calls 消息须先 append 入列再回填,页内示例未演示 json.loads,解析看百炼/智谱页):https://api-docs.deepseek.com/zh-cn/guides/tool_calls
-- ⚠ 勿顺翻:百炼页并行/强制工具调用节、DeepSeek 页延迟加载/strict 模式属【超前】,勿顺翻
+- 官方补充:智谱 GLM — 工具调用专页(json.loads / tool_call_id / 多工具与未知函数兜底;若用 GLM 端点需 extra_body={"tool_stream": True},否则模型不返回 tool_calls——该点百炼页有说明、智谱本页未讲):https://docs.bigmodel.cn/cn/guide/capabilities/function-calling.md
+- 官方补充:DeepSeek — Tool Calls 专页(assistant 的 tool_calls 消息须先 append 入列再回填,页内示例未演示 json.loads,解析看百炼/智谱页;页内「在对话中间插入工具调用」节末尾的 Chat Completion API 配对规则是本日回填顺序的权威出处:带 tool_calls 的 assistant 消息后必须紧跟 tool_call_id 匹配的 tool 消息,API 会校验配对并拒绝重复 ID):https://api-docs.deepseek.com/zh-cn/guides/tool_calls
+- ⚠ 勿顺翻:百炼页并行/强制工具调用节、DeepSeek 页延迟加载/strict 模式/Anthropic API/Responses API、智谱页 tool_choice 与「实践建议」节(参数设计/错误处理/输入验证,属 Day40 及以后)均属【超前】或后续日,勿顺翻;DeepSeek 页「在对话中间插入工具调用」节仅读末尾 Chat Completion API 配对规则一段(该节其余 Responses API 的 function_call/call_id 配对、tool_addition/tool_search 属超前);两页样例里的思考开关参数(extra_body thinking / enable_thinking)本日不需要,勿抄;百炼页示例 `for tool_call in assistant_output.tool_calls` 遍历全部调用属并行处理(【超前】),本日只取 `tool_calls[0]`
 - 中文搜索词:"Function Calling tool_calls 回填 role tool python"、"大模型 工具调用 二次请求"
 
 ### 时间分配
@@ -365,28 +364,28 @@ if msg.tool_calls:                       # 模型要求调用工具
   - 从环境变量读 key,零硬编码
   - 定义 1 个工具的 schema(get_weather)与对应本地函数(可用固定/随机的假天气数据,类型提示标注参数与返回)
   - 发一次带 tools 的请求 → 若返回 tool_calls:`json.loads` 解析 arguments → `**` 解包调用本地函数 → 把 assistant 消息与 `role="tool"`(带 tool_call_id)结果回填 messages
-  - 二次请求让模型基于工具结果给出自然语言答复,并可流式打印最终答复(复用 Day37 生成器)
+  - 二次请求让模型基于工具结果给出自然语言答复,若选择流式打印最终答复,则复用 Day37 生成器(注意 day37 的 stream_text 是 prompt 驱动、内部自建请求,本日二次请求要传含 tool 回填的完整 messages,需改签名或另写一个接受 messages 的生成器;改造既有封装不算越界)
   - 必须覆盖行为:①解析 arguments 不报错②回填消息含正确 tool_call_id③二次请求拿到含工具结果的答复④用 try/except 兜住解析或网络异常
-  - 所用知识点清单:os.environ、SDK、messages 多轮、tools schema、tool_calls、json.loads、`**` 解包、本地函数(类型提示)、role=tool 回填、二次请求、stream 生成器、try/except、if、print
-- [ ] 补记 学习产物/第06周/day39/index.md:覆盖全部学习内容;末两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)
+  - 所用知识点清单:os.environ、SDK、messages 多轮、tools schema、tool_calls、json.loads、`**` 解包、本地函数(类型提示)、role=tool 回填(带 tool_call_id)、二次请求、stream 生成器、try/except、if、print
+- [ ] 补记 学习产物/第06周/day39/index.md:覆盖全部学习内容(代码块纯 Python 可运行);末两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)
 
 ### JS→Python对照笔记
 
 - JS `JSON.parse(call.arguments)` → Python `json.loads(call.function.arguments)`
-- JS `handler(...args)` / `fn({...obj})` → Python `func(**args)`(字典解包成关键字参数)
+- JS `handler(...args)` / `fn({...obj})` → Python `func(**args)`(字典解包成关键字参数;与周02 学的 **kwargs 形参同一语法,只是用在调用侧)
 - JS 把异步结果 setState 回状态 → Python 把结果 append 成 `role="tool"` 消息回填 messages
 - JS 回调后再触发一次渲染 → Python 回填后发二次请求拿最终答复
 - JS `id` 关联请求与响应 → Python `tool_call_id` 关联调用与结果
 
 ### 跟练清单(放extra/)
 
-- extra_calc_tool.py:新增一个本地计算器工具(加减乘除,schema 含 operation/a/b),让模型触发它并完成解析-执行-回填-二次请求的完整闭环。
+- extra_backfill_probe.py:离线回填探针——硬编码 3 条"模型 tool_calls 样例"(①参数正常的 ②arguments 是非法 JSON 的 ③arguments 缺必填键的),不发任何请求;逐条完成「解析 arguments(脏样例不得崩溃,print 可读错误)→ 用 `**` 解包调用本地函数(缺参时兜底不崩溃)→ 构造完整回填 messages(assistant 的 tool_calls 消息 + `role="tool"` 且带对应 tool_call_id 的结果消息)并把 messages 打印出来 → 逐条比对 tool 消息的 tool_call_id 与样例的 call.id 是否一致并 print 结论(其中一条故意把 tool_call_id 写成与 call.id 不一致的值,自检必须报出不一致,并对照 DeepSeek 页配对规则说明接口会怎么反应)」(本日边界:不发请求、不做多工具注册表、不把错误串回填给模型)。
 
 ### 当日验收(合规区)
 
 | 学习内容 | 教材章节 | 当日产物 | 产物所用知识点 |
 | -------- | -------- | -------- | -------------- |
-| 解析 arguments / 本地执行 / role=tool 回填 / 二次请求 | 阿里云百炼-FC;智谱-工具调用;DeepSeek | fc_executor.py | json.loads、`**` 解包、messages、tool_calls、role=tool、二次请求、stream、try/except、类型提示 |
+| 解析 arguments / 本地执行 / role=tool 回填 / 二次请求 | 阿里云百炼-FC;智谱-工具调用;DeepSeek | fc_executor.py | json.loads、`**` 解包、messages、tool_calls、role=tool(带 tool_call_id)、二次请求、stream、try/except、类型提示 |
 
 【超前】标注集中区:多个 tool_calls **并行执行**、Agent **多轮自动循环**属【超前】(第09周),本日止于「单工具一次闭环」,不自动迭代。
 硬约束复查:仅用 day39 闭包 ✓ 第三方库合规 ✓ key 零硬编码 ✓ ≤120行 ✓ extra 命名 ✓
@@ -459,7 +458,7 @@ def dispatch(name: str, arguments: str) -> str:
   - 用几条不同意图的用户消息(问天气/算数/问日期)分别请求,让模型自主选择工具,执行并把结果回填、二次请求打印最终答复
   - 必须覆盖行为:①模型对不同问题选对不同工具②非法参数不崩溃③错误信息回填给模型
   - 所用知识点清单:os.environ、SDK、messages、多 tools schema、tool_calls、dict 注册表、dict.get、`**` 解包、json.loads、try/except(ValueError/TypeError)、datetime、if、print、类型提示
-- [ ] 补记 学习产物/第06周/day40/index.md:覆盖全部学习内容;末两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)
+- [ ] 补记 学习产物/第06周/day40/index.md:覆盖全部学习内容(代码块纯 Python 可运行);末两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)
 
 ### JS→Python对照笔记
 
@@ -548,7 +547,7 @@ while True:
   - 用 try/except 兜住网络/解析/鉴权异常,程序不崩溃;每步有清晰 print 提示(如"[调用工具] get_weather")
   - 必须覆盖行为:①多轮上下文被记住②至少一次工具被正确触发并回填③最终答复逐块流式可见④异常兜底
   - 所用知识点清单:class、类型提示、os.environ、SDK、messages 多轮、tools schema、tool_calls、dict 注册表、`**` 解包、json.loads、role=tool 回填、二次请求、stream 生成器、while/input/break、try/except、if、print、f-string
-- [ ] 补记 学习产物/第06周/day41/index.md:覆盖设计思路与全部学习内容;末两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)
+- [ ] 补记 学习产物/第06周/day41/index.md:覆盖设计思路与全部学习内容(代码块纯 Python 可运行);末两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)
 
 ### JS→Python对照笔记
 
@@ -608,8 +607,8 @@ while True:
 1. 产物核对(逐项 ✅/❌/⚠️):
    - day36/stream_chat.py ☐ day36/extra/extra_stream_count.py ☐ day36/index.md ☐
    - day37/stream_generator.py ☐ day37/index.md ☐
-   - day38/fc_schema.py ☐ day38/extra/extra_tool_def.py ☐ day38/index.md ☐
-   - day39/fc_executor.py ☐ day39/extra/extra_calc_tool.py ☐ day39/index.md ☐
+   - day38/fc_schema.py ☐ day38/extra/extra_schema_doctor.py ☐ day38/index.md ☐
+   - day39/fc_executor.py ☐ day39/extra/extra_backfill_probe.py ☐ day39/index.md ☐
    - day40/multi_tools.py ☐ day40/extra/extra_tool_registry.py ☐ day40/index.md ☐
    - day41/assistant_cli.py ☐ day41/extra/extra_assistant_log.py ☐ day41/index.md ☐
    - day42/essay_grader.py(阶段2闸门检测产物)☐
