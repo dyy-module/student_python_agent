@@ -7,6 +7,7 @@
 > v1.3(2026-12-15 day38 检测订正):①Day38 讲解补 `tool_calls[0].function.name` / `.arguments` 取值路径与 None 分支的 `message.content`(原讲解只到 `tool_calls = ...` 为止,产出却硬性要求打印二者=教-用缺口;schema 写法同步压缩,代码块仍守 ≤20 行);②Day38 学习内容与周头首教清单补"取值路径"一条(消除弱三无项);③Day38 教材段补边界:百炼页 json.loads 解析/role=tool 回填/二次请求属 Day39、流式输出节属 Day41,DeepSeek 页新增 Anthropic API 与"在对话中间插入工具调用"属【超前】,并注明 None 分支出处(DeepSeek 样例未演示);④Day38 产出补封装适配口径——实测 `my_chat.py` 的 `ask_create` 无 tools 形参,本日允许直接用 client 或改造既有封装(不算越界);⑤Day38 跟练 extra_tool_def.py 改写为 extra_schema_doctor.py(原题与主产物 schema 定义高度重复、练习价值低且预支 Day40 多工具),改为离线缺陷诊断:写 3 个有缺陷的 schema 并 print「缺陷点→误判/报错→修正」,不发请求、不解析、不执行;Day42 对账清单同步改名;⑥Day38 index.md 要求补"代码块纯 Python 可运行"(与 Day36 措辞对齐)。核验日期 2026-12-15(两条 A 级文档均 200 且覆盖性复核)。
 > v1.4(2026-12-16 day39 检测订正):①Day39 跟练 extra_calc_tool.py 改写为 extra_backfill_probe.py(原题与主产物 fc_executor.py 子技能 100% 重复、仅换工具名,且预支 Day40 的 add 工具,按"extra 与主产物区分度"规范必须改写;新题为离线回填探针:3 条 tool_calls 样例含脏 arguments,不发请求,练解析兜底 + ** 解包 + 回填 messages 显式打印 + tool_call_id 自检),Day42 对账清单同步改名;②Day39 教材段勿顺翻补 4 项边界(DeepSeek 页 Anthropic API / Responses API / 在对话中间插入工具调用;两页样例思考开关参数 extra_body thinking / enable_thinking;智谱页 tool_choice 与「实践建议」节;百炼页示例遍历全部 tool_calls 属超前、本日只取 tool_calls[0]);③周头首教清单补 tool_call_id(与周尾累计清单对齐,消除弱三无项),Day39 产出知识点清单同步;④Day37/39/40/41 产出 index.md 要求补"代码块纯 Python 可运行"(v1.3 只补了 Day36/Day38,属连带漏改);⑤Day39 产出"复用 Day37 生成器"补迁移提示(day37 的 stream_text 是 prompt 驱动、内部自建请求,本日二次请求要传含 tool 回填的完整 messages,需改签名或另写接受 messages 的生成器,改造既有封装不算越界);⑥Day39 教材段 DeepSeek 条目补引「在对话中间插入工具调用」节末的 Chat Completion API 配对规则(assistant tool_calls 消息后必须紧跟 tool_call_id 匹配的 tool 消息,API 校验配对并拒绝重复 ID),智谱条目注 GLM 端点需 extra_body={"tool_stream": True}(百炼页有说明、智谱 FC 页未讲);⑦Day39 JS 对照补"调用侧 ** 解包与周02 学的 **kwargs 形参同一语法"(抽象范围词归属登记,不得据此判学习者违规),学习内容措辞由 `**kwargs` 订正为 `**` 解包参数字典、验收表知识点列同步补 tool_call_id。核验日期 2026-12-16(三条 A 级文档均 200 且逐条 grep 覆盖性复核)。
 > v1.5(2026-12-16 day39 复检订正):①Day39 跟练 extra_backfill_probe.py 题面"自检 tool_call_id 与 call.id 是否一致"改为"逐条比对 tool 消息的 tool_call_id 与样例的 call.id 是否一致并 print 结论(其中一条故意把 tool_call_id 写成与 call.id 不一致的值,自检必须报出不一致,并对照 DeepSeek 页配对规则说明接口会怎么反应)"——原自检在正确实现下恒为真、零信息量,属白工(触发"规则不逐日膨胀"①),改后自检才探得到理解;extra 壳题面同步逐字更新;②Day39 教材段勿顺翻清单把 DeepSeek 页「在对话中间插入工具调用」整节移出,改为"该节仅读末尾 Chat Completion API 配对规则一段(该节其余 Responses API 的 function_call/call_id 配对、tool_addition/tool_search 属超前)"——原措辞与同段"该节末尾配对规则是本日回填顺序的权威出处"互斥(矛盾信号);fc_executor 壳勿顺翻栏同步;③Day39 产出"并可流式打印最终答复(…需改签名或另写…)"改为"若选择流式打印最终答复,则复用 Day37 生成器(…)"——与学习内容"可流式"的软口径统一(必须覆盖行为 4 条不含流式);fc_executor 壳第 7 行同步逐字更新。核验日期 2026-12-16(DeepSeek 页配对规则原文今日复抓确认;百炼页 json.loads/role=tool/tool_call_id/二次请求覆盖性复核)。
+> v1.6(2026-12-17 day40 检测订正):①Day40 跟练 extra_tool_registry.py 改写为 extra_registry_audit.py(原题注册表构建/dispatch 分派/错误工具名兜底三项与主产物硬性要求重复≈75% 高相似、唯一增量"遍历打印描述"价值低;新题为离线注册表↔schema 一致性审计:3 处不一致并 print「不一致点→运行时后果→修正」,不发请求不调模型,与 day38 schema 内部缺陷诊断、day39 脏 arguments 解析均不重复),Day42 对账清单同步改名;②Day40 教材段勿顺翻边界补全(day38/39 订正连带漏改):百炼页多轮对话/流式输出节属 Day41、思考开关参数勿抄,智谱页 tool_choice="auto" 为默认可省略/全量遍历属并行【超前】本日只取 tool_calls[0]/「实践建议」节输入验证与权限控制属工程扩展勿抄,DeepSeek 页扩编节(延迟加载/Anthropic/Responses/对话中间插入除配对规则段)属【超前】;③锚点注记订正:dict 注册表真出处=百炼 function_mapper(智谱页分派示例为 if/elif),百炼条目补注、智谱条目注明;④Day40 讲解代码块补 import json。核验日期 2026-12-17(三条 A 级文档均 200,今日抓正文逐条覆盖性复核)。
 > 本周产物约定:固定产物置于 学习产物/第06周/dayN/<文件名>.py;跟练 extra_*.py 放 学习产物/第06周/dayN/extra/;index.md 同目录;严禁混放。
 
 ## 本周概览
@@ -343,7 +344,7 @@ if msg.tool_calls:                       # 模型要求调用工具
 ### 教材与章节
 
 - 主教材:阿里云百炼 通义千问 — Function Calling(json.loads 解析 arguments / role=tool 回填 / 二次请求总结):https://help.aliyun.com/zh/model-studio/qwen-function-calling
-- 官方补充:智谱 GLM — 工具调用专页(json.loads / tool_call_id / 多工具与未知函数兜底;若用 GLM 端点需 extra_body={"tool_stream": True},否则模型不返回 tool_calls——该点百炼页有说明、智谱本页未讲):https://docs.bigmodel.cn/cn/guide/capabilities/function-calling.md
+- 官方补充:智谱 GLM — 工具调用专页(json.loads / tool_call_id / 多工具与未知函数兜底;若用 GLM 端点需 extra_body={"tool_stream": True},否则模型不返回 tool_calls——该点百炼页有说明、智谱本页未讲):https://docs.bigmodel.cn/cn/guide/capabilities/function-calling
 - 官方补充:DeepSeek — Tool Calls 专页(assistant 的 tool_calls 消息须先 append 入列再回填,页内示例未演示 json.loads,解析看百炼/智谱页;页内「在对话中间插入工具调用」节末尾的 Chat Completion API 配对规则是本日回填顺序的权威出处:带 tool_calls 的 assistant 消息后必须紧跟 tool_call_id 匹配的 tool 消息,API 会校验配对并拒绝重复 ID):https://api-docs.deepseek.com/zh-cn/guides/tool_calls
 - ⚠ 勿顺翻:百炼页并行/强制工具调用节、DeepSeek 页延迟加载/strict 模式/Anthropic API/Responses API、智谱页 tool_choice 与「实践建议」节(参数设计/错误处理/输入验证,属 Day40 及以后)均属【超前】或后续日,勿顺翻;DeepSeek 页「在对话中间插入工具调用」节仅读末尾 Chat Completion API 配对规则一段(该节其余 Responses API 的 function_call/call_id 配对、tool_addition/tool_search 属超前);两页样例里的思考开关参数(extra_body thinking / enable_thinking)本日不需要,勿抄;百炼页示例 `for tool_call in assistant_output.tool_calls` 遍历全部调用属并行处理(【超前】),本日只取 `tool_calls[0]`
 - 中文搜索词:"Function Calling tool_calls 回填 role tool python"、"大模型 工具调用 二次请求"
@@ -411,6 +412,8 @@ if msg.tool_calls:                       # 模型要求调用工具
 结论先行:多工具的核心是「分派 + 校验」。用一张 dict 把工具名映射到本地函数,拿到 function.name 就 `REGISTRY.get(name)` 取函数、`**args` 调用,避免一长串 if/elif。模型给的参数不可全信,调用前要校验必填项与类型,未知工具或非法参数要返回可读的错误串回填给模型,而不是让程序崩溃。下面代码为**教学演示,非产物答案**。
 
 ```python
+import json
+
 def get_weather(city: str) -> str:
     return f"{city}:晴,26℃"
 
@@ -432,10 +435,12 @@ def dispatch(name: str, arguments: str) -> str:
 
 ### 教材与章节
 
-- 主教材(多工具+兜底真出处):智谱 GLM — 工具调用专页(3 工具 schema 列表 + 未知函数错误兜底):https://docs.bigmodel.cn/cn/guide/capabilities/function-calling.md
-- 官方补充:阿里云百炼 通义千问 — Function Calling(tool_call_id 对应多次调用意图):https://help.aliyun.com/zh/model-studio/qwen-function-calling
-- 官方补充:DeepSeek — Tool Calls 专页:https://api-docs.deepseek.com/zh-cn/guides/tool_calls
-- ⚠ 勿顺翻:百炼页"并行工具调用/强制工具调用"两节属【超前】(本日仅模型单选/顺序处理),勿顺翻
+- 主教材(多工具+兜底真出处):智谱 GLM — 工具调用专页(3 工具 schema 列表 + 未知函数错误兜底;注意页内分派示例为 if/elif,dict 注册表写法以本日讲解与百炼页 function_mapper 为准):https://docs.bigmodel.cn/cn/guide/capabilities/function-calling.md
+- 官方补充:阿里云百炼 通义千问 — Function Calling(function_mapper dict 注册表分派真出处 / tool_call_id 对应多次调用意图):https://help.aliyun.com/zh/model-studio/qwen-function-calling
+- 官方补充:DeepSeek — Tool Calls 专页(基础闭环与配对规则;扩编节边界见下方勿顺翻):https://api-docs.deepseek.com/zh-cn/guides/tool_calls
+- ⚠ 勿顺翻:百炼页"并行工具调用/强制工具调用"两节(现挂「进阶用法→指定工具调用方式」下)属【超前】(本日仅模型单选/顺序处理),"多轮对话/流式输出"两节属 Day41,勿顺翻;两页样例的思考开关参数(extra_body thinking / enable_thinking)本日不需要,勿抄
+- ⚠ 勿顺翻(智谱页):示例 tool_choice="auto" 为默认值可省略,其余取值属【超前】;示例 `for tool_call in message.tool_calls` 全量遍历属并行处理【超前】,本日只取 tool_calls[0];「实践建议」节参数设计/错误处理可参考思路,输入验证/权限控制代码属工程扩展【超前】勿抄,本日校验以讲解 try/except 口径为准
+- ⚠ 勿顺翻(DeepSeek 页):延迟加载工具/Anthropic API/Responses API/在对话中间插入工具调用(除末尾配对规则段)等扩编节属【超前】,勿顺翻
 - 中文搜索词:"大模型 多工具 Function Calling 注册表 分派"、"tool_calls 参数校验 python"
 
 ### 时间分配
@@ -470,7 +475,7 @@ def dispatch(name: str, arguments: str) -> str:
 
 ### 跟练清单(放extra/)
 
-- extra_tool_registry.py:把 3 个工具用注册表模式统一管理,遍历打印「工具名 → 描述」清单,并模拟一次错误工具名的分派,验证兜底不崩溃。
+- extra_registry_audit.py:离线注册表↔schema 一致性审计——硬编码一套带 3 处不一致的「注册表 + tools 列表」(①注册表有函数但 schema 未声明 ②schema 声明了但注册表无函数 ③required 列了函数不接受的参数名),遍历比对并 print「不一致点 → 运行时会发生什么(模型无法调用/分派兜底/解包 TypeError)→ 修正」;不发请求、不调模型(本日边界)。
 
 ### 当日验收(合规区)
 
@@ -609,7 +614,7 @@ while True:
    - day37/stream_generator.py ☐ day37/index.md ☐
    - day38/fc_schema.py ☐ day38/extra/extra_schema_doctor.py ☐ day38/index.md ☐
    - day39/fc_executor.py ☐ day39/extra/extra_backfill_probe.py ☐ day39/index.md ☐
-   - day40/multi_tools.py ☐ day40/extra/extra_tool_registry.py ☐ day40/index.md ☐
+   - day40/multi_tools.py ☐ day40/extra/extra_registry_audit.py ☐ day40/index.md ☐
    - day41/assistant_cli.py ☐ day41/extra/extra_assistant_log.py ☐ day41/index.md ☐
    - day42/essay_grader.py(阶段2闸门检测产物)☐
 2. 填 README 进度跟踪表:完成% / 自评1-5 / 卡点 / 补救,并**记录阶段2闸门达成情况**(是否45min内完成、流式与 FC 是否均通过)。

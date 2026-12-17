@@ -15,7 +15,8 @@ dependencies = [
     "pydantic==2.14.3",
     "python-dotenv==1.2.4",
     "requests==2.34.2",
-    "akshare==1.20.78"
+    "akshare==1.20.78",
+    "jsonschema==4.26.0",
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -24,6 +25,7 @@ include = [
     "message_history.py",
     "my_chat.py",
     "my_client.py",
+    "tools.py"
 ]
 
 [tool.hatch.build.targets.sdist]
