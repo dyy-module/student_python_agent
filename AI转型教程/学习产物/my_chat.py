@@ -48,7 +48,6 @@ class MyChat:
 
     def __init__(self, base_url=None) -> None:
         self.client = creat_client(base_url)
-        pass
 
     @askai_cache
     def ask_create(
