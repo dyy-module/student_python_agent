@@ -27,7 +27,6 @@ MODELS_CONFIGS: dict[ModelName, ModelConfig] = {
     ModelName.QWEN4_MAX: ModelConfig(name="qwen4-max"),
     ModelName.GLM_5_4: ModelConfig(name="glm-5.4"),
 }
-models_configs_names = list(MODELS_CONFIGS.keys())
 
 
 class UnknownModelError(ValueError):

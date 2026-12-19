@@ -27,7 +27,8 @@ include = [
     "message_history.py",
     "my_chat.py",
     "my_client.py",
-    "tools.py"
+    "tools.py",
+    "myAgent"
 ]
 
 [tool.hatch.build.targets.sdist]
