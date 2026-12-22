@@ -1,11 +1,12 @@
-from functools import lru_cache
+from functools import cache
 
-from core import get_settings
-from models_config import get_model_config
 from openai import OpenAI
 
+from ..core import get_settings
+from .models_config import get_model_config
 
-@lru_cache(maxsize=None)
+
+@cache
 def client_create(model_name: str) -> OpenAI:
     """根据模型名称 初始化client"""
     cfg = get_model_config(model_name)

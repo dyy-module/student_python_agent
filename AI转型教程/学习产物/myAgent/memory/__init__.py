@@ -1,3 +1,3 @@
-from message import MessageHistory
+from .message import MessageHistory
 
 __all__ = ["MessageHistory"]

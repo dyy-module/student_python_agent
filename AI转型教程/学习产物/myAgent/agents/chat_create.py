@@ -4,10 +4,8 @@
 import logging
 from collections.abc import Callable
 from functools import wraps
-from typing import Any, Concatenate, ParamSpec, Protocol, TypeVar
+from typing import Concatenate, ParamSpec, Protocol, TypeVar
 
-from client_create import client_create
-from models_config import ModelName, get_model_config
 from openai import (
     APIConnectionError,
     AuthenticationError,
@@ -17,12 +15,22 @@ from openai import (
     OpenAIError,
     RateLimitError,
 )
+from openai.types.chat import ChatCompletion
+from openai.types.chat import completion_create_params as ccp
+from typing_extensions import Unpack  # 3.10/3.11 走背库，3.12+ 等价于 typing.Unpack
+
+from .client_create import client_create
+from .models_config import ModelName, get_model_config
 
 logger = logging.getLogger(__name__)
 
 # P 保留被装饰函数的参数列表，R 保留其返回值
 P = ParamSpec("P")
 R = TypeVar("R")
+
+
+class AskCreateParams(ccp.CompletionCreateParamsNonStreaming, total=False):
+    model: str  # 把 SDK 里的 Required 放宽为可选：封装层已 setdefault
 
 
 class ChatError(Exception):
@@ -105,6 +113,6 @@ class ChatClient:
         )  # 可注入，便于测试
 
     @handle_openai_errors
-    def ask_create(self, **kwargs: Any) -> Any:
+    def ask_create(self, **kwargs: Unpack[AskCreateParams]) -> ChatCompletion:
         kwargs.setdefault("model", self.config.name)
         return self.client.chat.completions.create(**kwargs)

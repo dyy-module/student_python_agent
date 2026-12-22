@@ -8,6 +8,7 @@
 # 【教材·只读】注册表与 schema 口径见周教程 Day40「教材与章节」段(百炼 function_mapper / 智谱 3 工具示例);⚠ 勿顺翻栏所列边界节不读
 # 【交检】python 跑通无报错、3 处不一致都 print 出「不一致点→运行时后果→修正」;index.md 末两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)
 # 【加分可选】再补第 4 处不一致(如 schema 的 name 与注册表键大小写不一致),看你的审计是否仍能报出
+# 【复验记录】2026-12-22 复验通过:3 处不一致与修正已输出;以目的(熟悉 schema 与缺失结果)验收,按签名泛化检测属超前不要求
 # ================= 以下开始盲写(壳不得改动下方实现行) =================
 
 
@@ -84,10 +85,12 @@ def main():
     for tool_name in tools_function_name:
         if tool_name not in REGISTRY:
             print(f"{tool_name} 方法不在注册表内，运行无法调用")
+            print("修正：tools 删除对应 schema")
 
     for registry_name in REGISTRY:
         if registry_name not in tools_function_name:
             print(f"{registry_name} 未注册schema,永远不会被调用")
+            print("修正:tools 添加对应工具")
 
     for tool in tools:
         tool_name = tool["function"]["name"]
@@ -95,6 +98,7 @@ def main():
         extra_params = [d for d in tool_required if d != "name"]
         if len(extra_params):
             print(f"{tool_name} 和函数不一致")
+            print("修正：参数名保持一致")
 
 
 if __name__ == "__main__":

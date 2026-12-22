@@ -8,6 +8,7 @@
 > v1.4(2026-12-16 day39 检测订正):①Day39 跟练 extra_calc_tool.py 改写为 extra_backfill_probe.py(原题与主产物 fc_executor.py 子技能 100% 重复、仅换工具名,且预支 Day40 的 add 工具,按"extra 与主产物区分度"规范必须改写;新题为离线回填探针:3 条 tool_calls 样例含脏 arguments,不发请求,练解析兜底 + ** 解包 + 回填 messages 显式打印 + tool_call_id 自检),Day42 对账清单同步改名;②Day39 教材段勿顺翻补 4 项边界(DeepSeek 页 Anthropic API / Responses API / 在对话中间插入工具调用;两页样例思考开关参数 extra_body thinking / enable_thinking;智谱页 tool_choice 与「实践建议」节;百炼页示例遍历全部 tool_calls 属超前、本日只取 tool_calls[0]);③周头首教清单补 tool_call_id(与周尾累计清单对齐,消除弱三无项),Day39 产出知识点清单同步;④Day37/39/40/41 产出 index.md 要求补"代码块纯 Python 可运行"(v1.3 只补了 Day36/Day38,属连带漏改);⑤Day39 产出"复用 Day37 生成器"补迁移提示(day37 的 stream_text 是 prompt 驱动、内部自建请求,本日二次请求要传含 tool 回填的完整 messages,需改签名或另写接受 messages 的生成器,改造既有封装不算越界);⑥Day39 教材段 DeepSeek 条目补引「在对话中间插入工具调用」节末的 Chat Completion API 配对规则(assistant tool_calls 消息后必须紧跟 tool_call_id 匹配的 tool 消息,API 校验配对并拒绝重复 ID),智谱条目注 GLM 端点需 extra_body={"tool_stream": True}(百炼页有说明、智谱 FC 页未讲);⑦Day39 JS 对照补"调用侧 ** 解包与周02 学的 **kwargs 形参同一语法"(抽象范围词归属登记,不得据此判学习者违规),学习内容措辞由 `**kwargs` 订正为 `**` 解包参数字典、验收表知识点列同步补 tool_call_id。核验日期 2026-12-16(三条 A 级文档均 200 且逐条 grep 覆盖性复核)。
 > v1.5(2026-12-16 day39 复检订正):①Day39 跟练 extra_backfill_probe.py 题面"自检 tool_call_id 与 call.id 是否一致"改为"逐条比对 tool 消息的 tool_call_id 与样例的 call.id 是否一致并 print 结论(其中一条故意把 tool_call_id 写成与 call.id 不一致的值,自检必须报出不一致,并对照 DeepSeek 页配对规则说明接口会怎么反应)"——原自检在正确实现下恒为真、零信息量,属白工(触发"规则不逐日膨胀"①),改后自检才探得到理解;extra 壳题面同步逐字更新;②Day39 教材段勿顺翻清单把 DeepSeek 页「在对话中间插入工具调用」整节移出,改为"该节仅读末尾 Chat Completion API 配对规则一段(该节其余 Responses API 的 function_call/call_id 配对、tool_addition/tool_search 属超前)"——原措辞与同段"该节末尾配对规则是本日回填顺序的权威出处"互斥(矛盾信号);fc_executor 壳勿顺翻栏同步;③Day39 产出"并可流式打印最终答复(…需改签名或另写…)"改为"若选择流式打印最终答复,则复用 Day37 生成器(…)"——与学习内容"可流式"的软口径统一(必须覆盖行为 4 条不含流式);fc_executor 壳第 7 行同步逐字更新。核验日期 2026-12-16(DeepSeek 页配对规则原文今日复抓确认;百炼页 json.loads/role=tool/tool_call_id/二次请求覆盖性复核)。
 > v1.6(2026-12-17 day40 检测订正):①Day40 跟练 extra_tool_registry.py 改写为 extra_registry_audit.py(原题注册表构建/dispatch 分派/错误工具名兜底三项与主产物硬性要求重复≈75% 高相似、唯一增量"遍历打印描述"价值低;新题为离线注册表↔schema 一致性审计:3 处不一致并 print「不一致点→运行时后果→修正」,不发请求不调模型,与 day38 schema 内部缺陷诊断、day39 脏 arguments 解析均不重复),Day42 对账清单同步改名;②Day40 教材段勿顺翻边界补全(day38/39 订正连带漏改):百炼页多轮对话/流式输出节属 Day41、思考开关参数勿抄,智谱页 tool_choice="auto" 为默认可省略/全量遍历属并行【超前】本日只取 tool_calls[0]/「实践建议」节输入验证与权限控制属工程扩展勿抄,DeepSeek 页扩编节(延迟加载/Anthropic/Responses/对话中间插入除配对规则段)属【超前】;③锚点注记订正:dict 注册表真出处=百炼 function_mapper(智谱页分派示例为 if/elif),百炼条目补注、智谱条目注明;④Day40 讲解代码块补 import json。核验日期 2026-12-17(三条 A 级文档均 200,今日抓正文逐条覆盖性复核)。
+> v1.7(2026-12-21 day41 检测订正):①统一流式口径并修讲解骨架——原骨架首请求非流式、仅 tool_calls 分支二次请求 stream=True,普通轮 resp 非流式却仍调 print_stream;订正为「首请求非流式探测 tool_calls:未触发则直接打印首请求答复,触发则回填后二次请求 stream=True 流式打印」,开篇叙述/学习内容/产出/验收行为③同步写清「工具轮最终答复逐块流式可见」;②讲解代码块标注由「结构骨架示意(非产物答案)」统一为「教学演示,非产物答案」(day36-40 已改、day41 漏改),骨架补「最终 assistant 答复 append 回 messages」示意行;③教材段补边界:百炼「流式输出」节演示的是首请求即 stream=True 从 delta.tool_calls 增量拼接 arguments(本日不要求仿写该模式),示例 enable_thinking 思考开关勿抄,该节下一节「Responses API 的工具调用」勿顺翻,并点名同页「多轮对话」节为多轮 messages 结构出处(补 day40 划转遗留);综合回顾三节补勿顺翻(7.5 迭代器/10.2 访问限制/12.2 调试);④Day41 跟练 extra_assistant_log.py 改写为 extra_log_probe.py(原题「给助手加日志能力」需在 extra 独立文件重建完整助手——多轮循环/工具回填/流式均为主产物硬性要求,属高相似;新题为离线日志追加探针:硬编码 4 条模拟会话事件,先 "w" 初始化再用 "a" 分两批追加写 txt,回读 print 总行数/各 role 计数/追加不覆盖结论,不发请求不写助手本体;与 day38-40 离线诊断系列一致),Day42 对账清单同步改名。核验日期 2026-12-21(三条 A 级文档与廖雪峰三节均 200,抓正文覆盖性复核)。
 > 本周产物约定:固定产物置于 学习产物/第06周/dayN/<文件名>.py;跟练 extra_*.py 放 学习产物/第06周/dayN/extra/;index.md 同目录;严禁混放。
 
 ## 本周概览
@@ -490,7 +491,7 @@ def dispatch(name: str, arguments: str) -> str:
 
 ## Day41(周六,7h)· 综合项目日:带工具调用的流式命令行助手
 
-今天是项目日,把本周的流式 + Function Calling + 多轮上下文拧成一个可持续对话的命令行助手——它就是骨架里的「AI 客服 demo / 流式 FC 助手」,也是第09周 Agent、第13周 FastAPI 服务化的能力预演。助手要能:记住多轮对话、判断是否需要调用本地工具、执行并回填、最后流式打印答复。产出:assistant_cli.py,一个 while 循环驱动、能查天气/算数并流式回答的助手。
+今天是项目日,把本周的流式 + Function Calling + 多轮上下文拧成一个可持续对话的命令行助手——它就是骨架里的「AI 客服 demo / 流式 FC 助手」,也是第09周 Agent、第13周 FastAPI 服务化的能力预演。助手要能:记住多轮对话、判断是否需要调用本地工具、执行并回填;触发工具时二次请求以流式逐块打印最终答复(未触发工具则直接回答)。产出:assistant_cli.py,一个 while 循环驱动、能查天气/算数并流式回答的助手。
 
 💡 JS开发者速读:整体结构 ≈ 你写过的一个 CLI 版「聊天组件 + 本地工具中间件」:messages 数组 ≈ React 的会话 state,while+input ≈ 事件循环,工具分派 ≈ 中间件拦截,流式打印 ≈ 逐块 append 到界面。差异在于状态维护在一个 messages 列表里手动 append,没有框架帮你管。
 
@@ -498,13 +499,13 @@ def dispatch(name: str, arguments: str) -> str:
 
 - 用 messages 列表维护多轮上下文(system + 历史 user/assistant/tool)
 - while + input 命令行主循环(复用 break 退出)
-- 每轮:带 tools 请求 → 若 tool_calls 则执行本地工具并回填 → 流式打印最终答复
+- 每轮:带 tools 请求 → 若 tool_calls 则执行本地工具并回填 → 二次请求以 stream=True 流式打印最终答复;未触发工具则直接打印首请求答复
 - 分层:工具层(注册表 + 本地函数)/ 调度层(dispatch)/ 交互层(循环 + 流式打印)
 - 健壮性:异常兜底、空输入处理、退出指令
 
 ### 讲解
 
-结论先行:综合助手的关键是「一轮对话的完整状态机」——把用户输入 append 进 messages,带 tools 请求;若模型要调工具就执行回填再请求一次;最后把答复流式打印,并把 assistant 答复也 append 回 messages 供下一轮使用。下面是**结构骨架示意(非产物答案)**,其中工具 schema、dispatch、流式打印函数都由你本人实现。
+结论先行:综合助手的关键是「一轮对话的完整状态机」——把用户输入 append 进 messages,带 tools 请求(非流式探测);若模型要调工具就执行回填,再发一次 stream=True 的二次请求边收边打;若没触发工具,首请求的答复就是最终答复,直接打印。无论哪种情况,都要把最终答复 append 回 messages 供下一轮使用。下面代码为**教学演示,非产物答案**,其中工具 schema、run_tools、print_stream 都由你本人实现(print_stream 需在流式打印的同时返回拼接好的完整文本,供入列)。
 
 ```python
 messages = [{"role": "system", "content": "你是带工具的助手"}]
@@ -513,24 +514,26 @@ while True:
     if user == "exit":
         break
     messages.append({"role": "user", "content": user})
-    resp = client.chat.completions.create(
-        model="deepseek-flash", messages=messages, tools=tools
-    )
+    resp = client.chat.completions.create(model="deepseek-flash", messages=messages, tools=tools)
     msg = resp.choices[0].message
     if msg.tool_calls:
         run_tools(messages, msg)          # 执行并回填(见 Day39/Day40,你来实现)
-        resp = client.chat.completions.create(
-            model="deepseek-flash", messages=messages, tools=tools, stream=True
-        )
-    print_stream(resp)                    # 流式打印最终答复(见 Day37,你来实现)
+        stream = client.chat.completions.create(model="deepseek-flash", messages=messages, tools=tools, stream=True)
+        final = print_stream(stream)      # 流式打印并返回完整答复(见 Day37,你来实现)
+    else:                                 # 未触发工具:首请求已是最终答复
+        print(msg.content)
+        final = msg.content or ""
+    messages.append({"role": "assistant", "content": final})   # 最终答复入列,下一轮才记得
 ```
 
 ### 教材与章节
 
-- 主教材:阿里云百炼 通义千问 — Function Calling("流式输出"节:FC+stream 组合真出处):https://help.aliyun.com/zh/model-studio/qwen-function-calling
+- 主教材:阿里云百炼 通义千问 — Function Calling(同页两节:「多轮对话」节=system/user/assistant(tool_calls)/tool 多轮 messages 结构出处;「流式输出」节=FC+stream 组合出处):https://help.aliyun.com/zh/model-studio/qwen-function-calling
+  - 注:「流式输出」节演示的是首请求即 stream=True、从 delta.tool_calls 分块拼接 arguments 的方式;本日按讲解骨架(首请求非流式探测 → 二次请求 stream=True 流式打印)实现即可,不要求仿写增量拼接
 - 官方补充:DeepSeek — Chat API 参考页(Streaming段)与 Tool Calls 专页:https://api-docs.deepseek.com/zh-cn/api/create-chat-completion ;https://api-docs.deepseek.com/zh-cn/guides/tool_calls
 - 综合回顾(章节级指针):廖雪峰 7.4 生成器 https://liaoxuefeng.com/books/python/advanced/generator/index.html ;10.1 类和实例 https://liaoxuefeng.com/books/python/oop/class/index.html ;12.1 错误处理 https://liaoxuefeng.com/books/python/error-debug-test/error/index.html
-- ⚠ 勿顺翻:百炼页并行/强制工具调用节属【超前】;Agent 自动循环(ReAct)第09周才教,勿顺翻
+- ⚠ 勿顺翻:百炼页并行/强制工具调用节、紧接「流式输出」节之后的「Responses API 的工具调用」节属【超前】;样例里的思考开关参数(extra_body thinking / enable_thinking)本日不需要,勿抄;Agent 自动循环(ReAct)第09周才教,勿顺翻
+- ⚠ 勿顺翻(综合回顾):廖雪峰 7.4 下一页 7.5 迭代器、10.1 下一页 10.2 访问限制(全程【超前】识别项)、12.1 下一页 12.2 调试均不在闭包,只回看指定小节
 - 中文搜索词:"流式 Function Calling 命令行助手 python"、"大模型 多轮对话 messages 工具调用"
 
 ### 时间分配
@@ -548,9 +551,9 @@ while True:
   - 从环境变量读 key,零硬编码;可用类封装(如 Assistant 类,含 messages 与 tools,类型提示标注)
   - 定义至少 2 个本地工具(如查天气、算数)及其 schema,用注册表分派并做参数校验
   - while + input 命令行主循环:支持多轮对话(维护 messages 历史)、输入 exit 退出、空输入不崩溃
-  - 每轮:带 tools 请求 → 若 tool_calls 则执行本地工具并以 role=tool 回填 → 二次请求以 stream=True **流式打印**最终答复 → 把 assistant 答复 append 回 messages
+  - 每轮:带 tools 请求(非流式探测)→ 若 tool_calls 则执行本地工具并以 role=tool 回填 → 二次请求以 stream=True **流式打印**最终答复;未触发工具则直接打印首请求答复 → 把最终 assistant 答复 append 回 messages
   - 用 try/except 兜住网络/解析/鉴权异常,程序不崩溃;每步有清晰 print 提示(如"[调用工具] get_weather")
-  - 必须覆盖行为:①多轮上下文被记住②至少一次工具被正确触发并回填③最终答复逐块流式可见④异常兜底
+  - 必须覆盖行为:①多轮上下文被记住②至少一次工具被正确触发并回填③工具轮最终答复逐块流式可见④异常兜底
   - 所用知识点清单:class、类型提示、os.environ、SDK、messages 多轮、tools schema、tool_calls、dict 注册表、`**` 解包、json.loads、role=tool 回填、二次请求、stream 生成器、while/input/break、try/except、if、print、f-string
 - [ ] 补记 学习产物/第06周/day41/index.md:覆盖设计思路与全部学习内容(代码块纯 Python 可运行);末两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)
 
@@ -564,7 +567,7 @@ while True:
 
 ### 跟练清单(放extra/)
 
-- extra_assistant_log.py:给助手加日志能力——每轮把用户输入、触发的工具、模型答复追加写入一个 txt 文件(复用周03 open/with),退出时打印日志行数。
+- extra_log_probe.py:离线日志追加探针——硬编码 4 条模拟会话事件(user/tool/assistant,其中一条为空行),不发请求;先以 "w" 模式初始化日志文件,再用 `open(..., "a", encoding="utf-8")` 分两批追加写入同一 txt;回读整份文件并 print 日志总行数、各 role 出现次数(空行不计),再 print 结论说明追加没有覆盖第一批内容。本日边界:不写助手本体、不发请求。
 
 ### 当日验收(合规区)
 
@@ -615,7 +618,7 @@ while True:
    - day38/fc_schema.py ☐ day38/extra/extra_schema_doctor.py ☐ day38/index.md ☐
    - day39/fc_executor.py ☐ day39/extra/extra_backfill_probe.py ☐ day39/index.md ☐
    - day40/multi_tools.py ☐ day40/extra/extra_registry_audit.py ☐ day40/index.md ☐
-   - day41/assistant_cli.py ☐ day41/extra/extra_assistant_log.py ☐ day41/index.md ☐
+   - day41/assistant_cli.py ☐ day41/extra/extra_log_probe.py ☐ day41/index.md ☐
    - day42/essay_grader.py(阶段2闸门检测产物)☐
 2. 填 README 进度跟踪表:完成% / 自评1-5 / 卡点 / 补救,并**记录阶段2闸门达成情况**(是否45min内完成、流式与 FC 是否均通过)。
 3. 缺产物处理:缺1-2项用缓冲日补;缺≥3项 → 第07周前2天改补 Streaming/FC 欠账,再进 LangChain/RAG。

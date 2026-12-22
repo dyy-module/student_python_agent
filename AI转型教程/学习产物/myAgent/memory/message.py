@@ -18,9 +18,13 @@ def _normalize_tool_calls(tool_calls: Any) -> list[dict[str, Any]] | None:
         elif hasattr(d, "model_dump"):
             # exclude_none=True 是 Pydantic model_dump() 方法中的一个参数，
             # 其作用是在将模型转换为字典时，自动排除所有值为 None 的字段。
-            normalized.append(d.model_dump(exclude_none=True))
+            r = d.model_dump(exclude_none=True)
+            normalized.append(
+                {"id": r["id"], "function": r["function"], "type": r["type"]}
+            )
         else:
             raise TypeError(f"tool_call 类型错误：{type(tool_calls)}")
+    return normalized
 
 
 class MessageHistory:
@@ -78,6 +82,7 @@ class MessageHistory:
                 self.usage.append(usage.model_dump(exclude_none=True))
             else:
                 raise TypeError(f"检测usage{type(usage)}")
+        self.history.append(msg)
 
     def add_tool(self, msg: Any, tool_call_id: str) -> None:
         """添加 tool 消息"""
@@ -132,9 +137,10 @@ class MessageHistory:
         """
         return sum(u.get("total_tokens", 0) for u in self.usage)
 
-    def del_last_message(self, item_num: int = 1) -> None:
-        """删除末尾消息，用于错误回滚"""
-        self.history = self.history[: len(self.history) - item_num]
+    def del_last_message(self, idx: int | None = None) -> None:
+        """删除消息，指定位置，默认最后一条，用于错误回滚"""
+        idx = idx if isinstance(idx, int) and idx > 0 else (len(self.history) - 1)
+        self.history = self.history[:idx]
 
     def claer_message(self):
         """重置 初始化消息"""

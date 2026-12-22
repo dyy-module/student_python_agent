@@ -38,4 +38,5 @@ include = [
     "my_chat.py",
     "my_client.py",
     "pyproject.toml",
+    "myAgent"
 ]
