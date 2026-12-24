@@ -92,7 +92,7 @@ class MessageHistory:
             content = msg
         else:
             try:
-                content = json.dumps(msg)
+                content = json.dumps(msg, ensure_ascii=False)
             except json.JSONDecodeError as err:
                 raise TypeError(f"msg类型问题:{err}")
         msg = {"role": "tool", "tool_call_id": tool_call_id, "content": content}

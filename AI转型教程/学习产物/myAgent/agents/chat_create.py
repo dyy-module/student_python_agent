@@ -31,7 +31,12 @@ R = TypeVar("R")
 
 class AskCreateParams(ccp.CompletionCreateParamsNonStreaming, total=False):
     model: str  # 把 SDK 里的 Required 放宽为可选：封装层已 setdefault
-
+ 
+# 流式参数 TypedDict：公共字段（messages/tools/stream_options…）继承自 Streaming 版
+class AskStreamParams(ccp.CompletionCreateParamsStreaming, total=False):
+    model: str                                  # 同 AskCreateParams，放宽 Required
+    stream: NotRequired[Literal[True]]          # 由封装层 setdefault("stream", True) 兜底
+    # 说明：PEP 655 允许在子类里把继承来的 Required 键改写为 NotRequired
 
 class ChatError(Exception):
     """统一错误出口，携带可读信息与原始异常。"""
@@ -115,4 +120,13 @@ class ChatClient:
     @handle_openai_errors
     def ask_create(self, **kwargs: Unpack[AskCreateParams]) -> ChatCompletion:
         kwargs.setdefault("model", self.config.name)
+        return self.client.chat.completions.create(**kwargs)
+    
+    # 在 ChatClient 中新增
+    @handle_openai_errors
+    def ask_stream(
+        self, **kwargs: Unpack[AskStreamParams]
+    ) -> Stream[ChatCompletionChunk]:
+        kwargs.setdefault("model", self.config.name)
+        kwargs.setdefault("stream", True)
         return self.client.chat.completions.create(**kwargs)
