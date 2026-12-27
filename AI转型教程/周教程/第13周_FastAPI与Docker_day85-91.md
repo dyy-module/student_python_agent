@@ -2,6 +2,7 @@
 
 > 与主计划的差异说明:本周严格对应修订版路线图「阶段5前段」(17周映射第13周),主题为 FastAPI(路由/依赖注入/Pydantic/SSE 流式接口)、Docker(镜像/容器/Dockerfile)、docker-compose(多服务编排)与项目拆分。本周把第10-12周前端对接的后端正式**服务化 + 容器化**,直接支撑主计划作品集**项目1「商品知识库导购问答」(FastAPI + 向量库 + React SSE 流式)**的后端与上线,是第14周云端部署的地基。周闸门为 day91「本地一键起全链路(前端→FastAPI→LLM/RAG)」;阶段5 正式闸门在 day98(第14周末)。FastAPI/Docker/docker-compose 均在本周首教,与 reference 日程表第13周完全一致,不增删。
 > 变更记录:首版(基于2026市场修订版生成)。
+> 变更记录:2026-12-27(第06周对账连带,闸门时限口径修订):周检测/闸门 45 分钟硬线措辞统一改为「通过线≤90min;45min 为熟练参考线」(对齐 00_验证规则与里程碑表 2026-12-27 修订);知识点排期未变。
 > 变更记录:2026-10-26 uv 引入预登记(学习者决策,待第13周检测时落地):uv(Astral 出品,pip+venv drop-in 加速替代)不进第04周 day22,正式落位本周——day85 主线仍 venv+pip(概念地基),加一行 uv 对照注记(`uv venv`/`uv pip install` 同构命令);day88 Dockerfile 增选做 `uv pip install --system` 提速构建变体。锚点=Astral 官方文档 docs.astral.sh/uv(需人工核验,现体系无中文 A 级教程页)。缘起见第04周 day22 排期讨论。
 > 变更记录:2026-11-30(day35 对账批量订正):DeepSeek 旧域 platform.deepseek.com 切换为已核验官方域 api-docs.deepseek.com(同第05周 v1.1③ 口径,销 README 2026-11-15 跨周呆账);仅改教材链接,知识点排期未变。
 > 本周产物约定:固定产物置于 学习产物/第13周/dayN/,含 .py 与 Dockerfile / docker-compose.yml / requirements.txt / .dockerignore / .env.example;跟练统一命名 extra_* 放入 学习产物/第13周/dayN/extra/ 子目录,严禁混放;每日笔记为同目录 index.md。**大模型 key 一律从环境变量读取、零硬编码、不写进代码与镜像**(.env 不入库、被 .dockerignore 排除,compose 用 env_file 注入)。
@@ -15,7 +16,7 @@
   1. 用 FastAPI 写带 Pydantic 请求/响应模型的路由,并用依赖注入(Depends)统一管理配置。
   2. 写一个 SSE 流式接口(后端从环境变量读 key 调国产大模型),让第10-12周的前端逐字接收。
   3. 用 Dockerfile 把 FastAPI 打包成镜像并 docker build/run 跑通;用 docker-compose 编排"api + 向量库"多服务并通过 env_file 注入 key。
-  4. day91 周检测:45 分钟内独立盲写"含 SSE 流式接口的 FastAPI 服务(key 从环境变量读)+ 配套 Dockerfile",可构建运行。
+  4. day91 周检测(通过线≤90min,45min 为熟练参考线):限时独立盲写"含 SSE 流式接口的 FastAPI 服务(key 从环境变量读)+ 配套 Dockerfile",可构建运行。
 
 ## 前置知识点闭包(截至第12周已学)
 
@@ -528,7 +529,7 @@ rag_backend/                 # 综合项目分层(结构演示,非产物答案)
 
 ### 周检测(限时任务)
 
-任务:45 分钟内,不看教材、不看本周产物,独立盲写 学习产物/第13周/day91/sse_llm_service.py 与配套 Dockerfile:
+任务:限时盲写(通过线≤90min;45min 为熟练参考线),不看教材、不看本周产物,独立盲写 学习产物/第13周/day91/sse_llm_service.py 与配套 Dockerfile:
 
 1. 用 FastAPI 建服务,实现一个 SSE 流式接口(GET 或 POST),以 text/event-stream 逐块 yield "data: ...\n\n" 帧。
 2. 后端从环境变量读取大模型 key(os.getenv),**代码中不得出现任何明文 key**;key 缺失时返回明确错误提示而非崩溃。
@@ -538,7 +539,7 @@ rag_backend/                 # 综合项目分层(结构演示,非产物答案)
 
 通过标准(须全部满足):
 
-- 45 分钟内完成,`uvicorn sse_llm_service:app` 本地可启动、SSE 接口能持续吐帧;
+- 限时完成(通过线≤90min;45min 为熟练参考线),`uvicorn sse_llm_service:app` 本地可启动、SSE 接口能持续吐帧;
 - 正确使用 FastAPI + StreamingResponse/异步生成器产出合规 SSE 帧;
 - **key 从环境变量读取、零硬编码**,镜像与代码内均无明文 key;
 - Dockerfile 可 `docker build` 成功并 `docker run` 起服务(端口映射正确、能访问接口);
@@ -546,7 +547,7 @@ rag_backend/                 # 综合项目分层(结构演示,非产物答案)
 
 未通过补救方案:
 
-- 仅个别 FastAPI/SSE 写法出错 → 当天用缓冲 1h 对照 Day86/Day87 讲解订正,次日重盲写一次(≤45min);
+- 仅个别 FastAPI/SSE 写法出错 → 当天用缓冲 1h 对照 Day86/Day87 讲解订正,次日限时重盲写一次(目标45min 熟练线,通过线≤90min);
 - SSE 流式或 Dockerfile 构建逻辑不通 → 重做 Day86 + Day88,再补一次盲写;
 - 严重超时(>90min)或结构混乱 → 本周降级:第14周前 2 天先补 FastAPI/Docker 欠账,再进入云端部署,**本周闸门顺延但不取消**(day98 阶段5 闸门相应顺延)。
 

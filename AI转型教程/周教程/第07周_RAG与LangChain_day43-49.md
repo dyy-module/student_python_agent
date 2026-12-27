@@ -3,7 +3,9 @@
 > 与主计划的差异说明:本周严格对应修订版路线图「阶段3前段」(17周映射第07周),是 RAG 与 Agent 工程化的起点。据 2026 市场修订版,RAG + 向量库(Milvus/Chroma/Faiss)是 AI 应用岗 JD 的硬门槛技能,国产大模型优先(通义千问/DeepSeek/GLM);主题为 LangChain、LCEL、向量数据库、RAG 全链路(加载→切分→向量化→检索→生成)、Dify/Coze 入门,均与 reference 日程表第07周首教项完全一致。Day22 第三方库解禁点已过,本周在 venv 内 pip 安装 langchain/chromadb 等并写入 requirements.txt。闸门为 day49 周检测(命令行独立跑通最小 RAG 问答闭环)。据主计划第七节执行规范,每日 7h;据备案提醒,国内可访问 demo 需备案(周期 2-4 周),本周(RAG 阶段)即提交。
 > 变更记录:首版(基于2026市场修订版生成)。
 > 变更记录:2026-11-30(day35 对账批量订正):DeepSeek 旧域 platform.deepseek.com 切换为已核验官方域 api-docs.deepseek.com(同第05周 v1.1③ 口径,销 README 2026-11-15 跨周呆账);仅改教材链接,知识点排期未变。
-> 本周产物约定:固定产物置于 学习产物/第07周/dayN/<文件名>.py;跟练统一命名 extra_*.py 放入 学习产物/第07周/dayN/extra/ 子目录,严禁混放;每日笔记为同目录 index.md。
+> 变更记录:v1.1(2026-12-24 第07周检测订正):①交检口径回填——Day43-48 index.md 产出行补"代码块纯 Python 可运行"与末两行自检,Day49 通过标准/对账同步;②6 个讲解代码块补"教学演示,非产物答案"标注;③逐日教材段补"⚠ 勿顺翻"与 dayN/beyond/ 口径;④锚点订正——Day43/47 模型封装补 LangChain 官方 ChatDeepSeek/ChatQwen 集成页与智谱 LangChain 集成页,Day45 embedding 换百炼「向量化」页,官方 LangChain 根链换章节级页,Datawhale 根链换章节直链,Day48 requests 中文 404 换英文 quickstart,Coze 标需人工确认;⑤教-用缺口回填——Day45 重复 id(DuplicateIDError)与持久化 PersistentClient、Day46 无相关内容需 distances 阈值、Day47 join 注释精确化与"明天周检测"改 Day49;⑥口径统一——Day47 model/embedding key 改条件式表述、Day49 对账标题步数、周头首教清单展开到 API 级、前置闭包/周尾累计清单补 issubclass/json.dumps/pathlib、周头产物约定补两行自检与 beyond/ 口径。知识点排期未变。
+> 变更记录:v1.2(2026-12-27 第06周对账连带,闸门时限口径修订):Day49 周检测任务行/通过标准/补救方案及周头「本周结束时应能做到」里的 45 分钟硬线措辞,统一改为「通过线≤90min;45min 为熟练参考线」(对齐 00_验证规则与里程碑表 2026-12-27 修订);知识点排期未变。
+> 本周产物约定:固定产物置于 学习产物/第07周/dayN/<文件名>.py;跟练统一命名 extra_*.py 放入 学习产物/第07周/dayN/extra/ 子目录,严禁混放;每日笔记为同目录 index.md(代码块纯 Python 可运行,禁混 JS 语法;末两行自检:①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点);越界探索放 dayN/beyond/(放对目录即留痕,不计分不扣分)。
 
 ## 本周概览
 
@@ -14,15 +16,15 @@
   1. 用 LangChain 封装国产大模型,用 ChatPromptTemplate + 输出解析器,借 LCEL 的 `|` 管道把"提示→模型→解析"串成一条可 invoke 的链。
   2. 用文本加载器读入本地文档,用 text splitter 按 chunk_size/overlap 切分成片段。
   3. 用 embedding 把片段向量化并存入 Chroma 本地库,再用 retriever 按相似度做 topK 检索。
-  4. day49 闸门:45分钟内独立盲写一个"加载→切分→向量化→检索→拼进提示→调国产大模型生成答案"的最小 RAG 问答程序。
+  4. day49 闸门:限时独立盲写一个"加载→切分→向量化→检索→拼进提示→调国产大模型生成答案"的最小 RAG 问答程序(通过线≤90min,45min 为熟练参考线)。
 
 ## 前置知识点闭包(截至第06周已学,本周可直接用)
 
-基础类型(int/float/str/bool/None)、print/input、f-string、控制流(if/elif/else、for/while/range/enumerate/break/continue)、字符串切片与方法、list/tuple/dict/set、推导式、切片进阶、生成器表达式、random、datetime;def/docstring、参数全体系、lambda、map/filter、模块与包、import、闭包、nonlocal、装饰器概念;OOP(class/__init__/self、继承/重写/super/多态、魔术方法、isinstance/type)、文件读写(open/with/模式/encoding)、异常全体系(try/except/else/finally、raise、自定义异常);venv/pip/requirements.txt、requests、正则 re、类型提示 typing、asyncio;大模型 SDK 调用、环境变量读 key(零硬编码)、Chat API、Prompt 工程、结构化输出 JSON Mode;流式 Streaming、Function Calling、多轮上下文管理。
+基础类型(int/float/str/bool/None)、print/input、f-string、控制流(if/elif/else、for/while/range/enumerate/break/continue)、字符串切片与方法、list/tuple/dict/set、推导式、切片进阶、生成器表达式、random、datetime;def/docstring、参数全体系(含 *args/**kwargs)、lambda、map/filter、模块与包、import、闭包、nonlocal、装饰器概念;OOP(class/__init__/self、继承/重写/super/多态、魔术方法、isinstance/type/issubclass)、文件读写(open/with/模式/encoding)、异常全体系(try/except/else/finally、raise、自定义异常);venv/pip/requirements.txt、requests、正则 re、类型提示 typing、asyncio;大模型 SDK 调用、环境变量读 key(零硬编码)、Chat API、Prompt 工程、结构化输出 JSON Mode、json.loads/json.dumps、pathlib(day29 增补);流式 Streaming、Function Calling、多轮上下文管理。
 
-本周新增(首教):LangChain、LCEL、向量数据库(Chroma/Milvus/Faiss)、RAG 全链路(加载→切分→向量化→检索→生成)、Dify/Coze 入门。
+本周新增(首教):**LangChain**(模型封装:国产大模型接入 ChatDeepSeek/ChatQwen/ChatOpenAI、ChatPromptTemplate 的 from_template/from_messages、输出解析器 StrOutputParser);**LCEL**(`|` 管道组合 Runnable、chain.invoke 一次跑完"填模板→模型→解析");**文档加载与切分**(Document Loader、langchain_text_splitters 的 RecursiveCharacterTextSplitter、chunk_size/chunk_overlap、Document 与片段结构);**向量数据库**(embedding 文本→向量、embedding 来源(Chroma 默认内置函数/国产 API)、Chroma 的 create_collection/add/count、query 检索返回结构 documents/distances/ids、相似度/距离、topK(n_results)、重复 id 的 DuplicateIDError、持久化 PersistentClient vs 内存客户端、Milvus/Faiss 定位认知);**RAG 全链路**(加载→切分→向量化→检索→拼 context→基于资料生成降低幻觉);**Dify/Coze 入门**(低代码搭 RAG 应用、创建知识库→发布获取 HTTP API→用 requests 调用)。
 
-【超前】预警:重排 rerank、引用标注、RAG 评测方法(命中率/召回)第08周首教;Agent、Tool、Memory、ReAct、LangGraph、MCP 第09周首教;混合检索、Agentic RAG、生成式 UI 等本周均不深入。若本周产物偶尔触及相关概念,仅以【超前】最小片段出现并标注(见 Day48 引用雏形)。
+【超前】预警:重排 rerank、引用标注、RAG 评测方法(命中率/召回)第08周首教;Agent、Tool、Memory、ReAct、LangGraph、MCP 第09周首教;混合检索、Agentic RAG、生成式 UI 等本周均不深入。若本周产物偶尔触及相关概念,仅以【超前】最小片段出现并标注(见 Day48 引用雏形)。LangChain 官方文档站已 Agent 化(首页为 create_agent),其 agents/tools/middleware 及智谱「LangChain 集成」页的「高级功能(智能代理/自定义工具)」「对话记忆管理」同属第09周,教材段已逐日标注勿顺翻。
 
 ---
 
@@ -35,19 +37,22 @@
 ### 学习内容
 
 - LangChain 是什么、为什么用它(统一封装模型/提示/解析,而非裸调 API)
-- 用 LangChain 封装国产大模型(通义千问/DeepSeek/GLM 任一;api_key 从环境变量读)
+- 用 LangChain 封装国产大模型(通义千问 ChatQwen(langchain-qwq)/ DeepSeek ChatDeepSeek(langchain-deepseek)/ GLM 用 langchain-openai 的 ChatOpenAI + base_url;api_key 从环境变量读)
 - ChatPromptTemplate:带变量占位的提示模板(from_template / from_messages)
 - 输出解析器 StrOutputParser:把模型消息对象转成纯字符串
 - LCEL 与 `|` 管道:prompt | model | parser 组合成 chain,用 invoke 调用
 
 ### 讲解
 
-结论先行:LCEL 的精髓是"组件皆可被 `|` 串联"。提示模板负责填变量、模型负责生成、解析器负责把结果转成你要的类型;三者用 `|` 连成一条链后,一次 `invoke(输入字典)` 就会自动走完"填模板→调模型→解析"全流程。这与你写 `pipe(map, filter, reduce)` 或 `.then().then()` 是同一种组合思想,只是组件换成了 LLM 零件。切记:模型对象的 api_key 必须从环境变量读,绝不写进代码。
+结论先行:LCEL 的精髓是"组件皆可被 `|` 串联"。提示模板负责填变量、模型负责生成、解析器负责把结果转成你要的类型;三者用 `|` 连成一条链后,一次 `invoke(输入字典)` 就会自动走完"填模板→调模型→解析"全流程。这与你写 `pipe(map, filter, reduce)` 或 `.then().then()` 是同一种组合思想,只是组件换成了 LLM 零件。切记:模型对象的 api_key 必须从环境变量读,绝不写进代码。下面代码为**教学演示,非产物答案**。
 
 ```python
+import os
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
-# model = 你用 LangChain 封装的国产大模型(api_key=os.environ[...] 读,零硬编码)
+from langchain_deepseek import ChatDeepSeek   # 亦可换 langchain_qwq 的 ChatQwen,或 langchain_openai 的 ChatOpenAI(base_url 指向智谱/百炼兼容端点)
+
+model = ChatDeepSeek(model="deepseek-flash", api_key=os.environ["DEEPSEEK_API_KEY"])  # key 从环境变量读,零硬编码
 prompt = ChatPromptTemplate.from_template("用一句话解释:{topic}")
 chain = prompt | model | StrOutputParser()   # LCEL:| 把组件串成管道
 print(chain.invoke({"topic": "向量数据库"}))  # 一次调用走完 填模板→模型→解析
@@ -55,10 +60,11 @@ print(chain.invoke({"topic": "向量数据库"}))  # 一次调用走完 填模�
 
 ### 教材与章节
 
-- 主教材:尚硅谷 LangChain 从入门到实战(A级)— LangChain 基础与 LCEL 表达式语言章节:https://www.atguigu.com/video/346/
-- 官方文档速查:LangChain Python 官方文档(LCEL / Prompt Template / Output Parsers):https://python.langchain.com/ ;检索词"LCEL 管道 教程 中文"、"ChatPromptTemplate 用法"。
-- 概念补充:Datawhale LLM 入门教程(A级)— 大模型应用与链式调用:https://datawhalechina.github.io/llm-cookbook/
-- 模型接入(国产,api_key 环境变量):阿里云百炼通义千问 https://help.aliyun.com/zh/model-studio/qwen-function-calling ;DeepSeek https://api-docs.deepseek.com/zh-cn/ ;智谱 GLM https://docs.bigmodel.cn/cn/guide/develop/http/introduction
+- 主教材:尚硅谷 LangChain 从入门到实战(A级)— 01-04 集(是什么/为什么/整体架构)、12-14 集(环境变量与各平台调用)、20-26 集(PromptTemplate/ChatPromptTemplate)、34 集(StrOutputParser)、36 集(管道符 Chain):https://www.atguigu.com/video/346/
+- 模型封装(国产模型接 LangChain,三选一):DeepSeek 用 langchain-deepseek 的 ChatDeepSeek https://docs.langchain.com/oss/python/integrations/chat/deepseek.md (⚠ 该页示例模型名仍是已停用的旧名 deepseek-chat,一律以本项目已核验的 deepseek-flash 为准;API 文档以 https://api-docs.deepseek.com/zh-cn/ 为准);通义千问用 langchain-qwq 的 ChatQwen https://docs.langchain.com/oss/python/integrations/chat/qwen.md (环境变量 DASHSCOPE_API_KEY);智谱 GLM 看官方「LangChain 集成」页 https://docs.bigmodel.cn/cn/guide/develop/langchain/introduction (ChatOpenAI + openai_api_base + os.getenv("ZAI_API_KEY");该页示例 import 写成旧路径 langchain.prompts、还带 ConversationBufferMemory,一律以本教程的 langchain_core 写法为准)
+- 官方文档速查:模型初始化 https://docs.langchain.com/oss/python/langchain/models.md ;Prompt Template / Output Parser 在 Agent 化后的官方站未检出独立 Python 教程页(2026-12-24 站内检索实测),这部分以主教材 20-36 集 + 下条 Datawhale C3/2 为准;检索词"LCEL 管道 教程 中文"、"ChatPromptTemplate 用法"。
+- 概念补充:Datawhale LLM 入门教程(A级)— C3/2 模型、提示和解析器 https://datawhalechina.github.io/llm-cookbook/C3/2.%20模型、提示和解析器%20Models,%20Prompts%20and%20Output%20Parsers.md (真讲 ChatPromptTemplate.from_template 与输出解析器;示例为旧版 LangChain/OpenAI 写法,代码别照抄)
+- ⚠ 勿顺翻:主教材 47-77 集(Memory/Agent/Tool)属第09周;智谱「LangChain 集成」页的「高级功能(智能代理/自定义工具)」「对话记忆管理」与官方站 agents/tools/middleware 均属第09周;想试请放 day43/beyond/
 
 ### 时间分配
 
@@ -74,13 +80,13 @@ print(chain.invoke({"topic": "向量数据库"}))  # 一次调用走完 填模�
 
 - [ ] 编写 学习产物/第07周/day43/langchain_hello.py:LangChain 最小问答链(≤120行)
   - 在 venv 内 pip 安装 langchain 及所选国产模型对应的 langchain 集成包,并把依赖写入 requirements.txt
-  - 用 LangChain 封装一个国产大模型(通义千问/DeepSeek/GLM 任一);api_key 必须用 os.environ 从环境变量读取,零硬编码
+  - 用 LangChain 封装一个国产大模型(通义千问/DeepSeek/GLM 任一,如 ChatDeepSeek/ChatQwen/ChatOpenAI,见「教材与章节」模型封装);api_key 必须用 os.environ 从环境变量读取,零硬编码
   - 用 ChatPromptTemplate 定义一个含至少一个变量占位的提示模板
   - 用 LCEL 的 `|` 把"提示模板 | 模型 | 输出解析器"串成一条链
   - 输入:一个主题字符串;输出:模型对该主题的一句话解释,print 出来
   - 必须覆盖行为:模板变量被正确填充、链的 invoke 调用成功、解析器把结果转为字符串、每步有 print(打印所用模型名、模板、最终回答)
   - 所用知识点清单:LangChain 模型封装、ChatPromptTemplate、LCEL(`|` 管道)、StrOutputParser、os.environ 读 key、print、f-string
-- [ ] 补记 学习产物/第07周/day43/index.md:覆盖全部学习内容(代码块纯 Python 可运行,禁混 JS 语法)
+- [ ] 补记 学习产物/第07周/day43/index.md:覆盖全部学习内容(代码块纯 Python 可运行,禁混 JS 语法);末两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)
 
 ### JS→Python对照笔记
 
@@ -121,7 +127,7 @@ RAG 的第一步不是调模型,而是"喂对资料"。今天解决"怎么把一
 
 ### 讲解
 
-结论先行:切分的本质是"在语义尽量完整的前提下,把长文分成可检索的小块"。chunk_size 控制每块大小,chunk_overlap 让相邻块共享一段文字以避免把关键句从中间切断。RecursiveCharacterTextSplitter 会优先按段落/句子等自然边界切,是通用首选。今天先不接模型,只把"读入→切分→打印观察"跑通,为明天向量化备好片段。
+结论先行:切分的本质是"在语义尽量完整的前提下,把长文分成可检索的小块"。chunk_size 控制每块大小,chunk_overlap 让相邻块共享一段文字以避免把关键句从中间切断。RecursiveCharacterTextSplitter 会优先按段落/句子等自然边界切,是通用首选。今天先不接模型,只把"读入→切分→打印观察"跑通,为明天向量化备好片段。下面代码为**教学演示,非产物答案**。
 
 ```python
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -137,9 +143,10 @@ for i, c in enumerate(chunks):
 
 ### 教材与章节
 
-- 主教材:尚硅谷 LangChain 从入门到实战(A级)— 文档加载与文本切分章节:https://www.atguigu.com/video/346/
-- 官方文档速查:LangChain Python 官方文档(Document Loaders / Text Splitters):https://python.langchain.com/ ;检索词"RecursiveCharacterTextSplitter chunk_size chunk_overlap 中文"。
-- 概念补充:Datawhale LLM 入门教程(A级)— RAG 与文档处理:https://datawhalechina.github.io/llm-cookbook/
+- 主教材:尚硅谷 LangChain 从入门到实战(A级)— 80-83 集(各类文档加载器)、84-90 集(为什么切分与各类 TextSplitter,含 RecursiveCharacterTextSplitter):https://www.atguigu.com/video/346/
+- 官方文档速查:LangChain Text Splitters 集成页(RecursiveCharacterTextSplitter、chunk_size、chunk_overlap 原样示例)https://docs.langchain.com/oss/python/integrations/splitters/index.md ;切分策略说明 https://docs.langchain.com/oss/python/langchain/chunking.md ;检索词"RecursiveCharacterTextSplitter chunk_size chunk_overlap 中文"。
+- 概念补充:Datawhale LLM 入门教程(A级)— C4/2 文档加载 https://datawhalechina.github.io/llm-cookbook/C4/2.%20文档加载%20Document%20Loading.md ;C4/3 文档分割 https://datawhalechina.github.io/llm-cookbook/C4/3.%20文档分割%20Splitting.md (真讲 RecursiveCharacterTextSplitter/CharacterTextSplitter 与 4 个参数;示例为旧版 LangChain 写法)
+- ⚠ 勿顺翻:chunking 页的 token 化/语义等进阶切分策略只作了解;主教材 47-77 集(Memory/Agent/Tool)属第09周;Datawhale C4/4 向量库与 C4/5 检索、C4/6 问答属 Day45-47 首教,C4/7 聊天属第09周——想试请放 day44/beyond/
 
 ### 时间分配
 
@@ -159,7 +166,7 @@ for i, c in enumerate(chunks):
   - 输入:本地文档路径 + 切分参数;输出:打印片段总数、每个片段的长度、首片段与尾片段的内容
   - 必须覆盖行为:切分参数可调(至少演示两组不同 chunk_size 的效果并对比片段数)、每步有 print、片段内容非空校验
   - 所用知识点清单:文档加载与切分(RAG 全链路第一步)、chunk_size/chunk_overlap、open/with、encoding、for、enumerate、len、print、f-string
-- [ ] 补记 学习产物/第07周/day44/index.md:覆盖全部学习内容
+- [ ] 补记 学习产物/第07周/day44/index.md:覆盖全部学习内容(代码块纯 Python 可运行,禁混 JS 语法);末两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)
 
 ### JS→Python对照笔记
 
@@ -192,32 +199,33 @@ for i, c in enumerate(chunks):
 ### 学习内容
 
 - embedding(向量化)是什么:文本→向量,语义相近则向量相近
-- embedding 模型的来源(国产模型/开源 embedding,api_key 环境变量读)
+- embedding 模型的来源:Chroma 默认内置 embedding 函数(本地开源模型,无需 key)或国产 API(如百炼 text-embedding,api_key 用 os.environ 读)
 - 向量数据库三选一定位:Chroma(本地轻量,本周主用)/ Milvus(生产级)/ Faiss(库)
-- Chroma 基本操作:创建客户端、create_collection、add(存文档+向量+id)、count
-- 持久化 vs 内存库的区别
+- Chroma 基本操作:创建客户端(chromadb.Client() 内存版 / chromadb.PersistentClient(path=...) 持久化版)、create_collection、add(存文档+向量+id;重复 id 会抛 DuplicateIDError)、count
+- 持久化 vs 内存库的区别(PersistentClient 落盘,重建客户端数据仍在;内存客户端进程结束即丢)
 
 ### 讲解
 
-结论先行:向量库把"文本检索"变成"向量最近邻检索"。你存入文档时,Chroma 会用 embedding 模型把每段文本转成向量一并保存;查询时把问题也转成向量,再找距离最近的若干条。今天只练"建库 + 存入 + 确认条数",查询留到明天。embedding 模型若走国产 API,同样必须环境变量读 key。
+结论先行:向量库把"文本检索"变成"向量最近邻检索"。你存入文档时,Chroma 会用 embedding 模型把每段文本转成向量一并保存;查询时把问题也转成向量,再找距离最近的若干条。今天只练"建库 + 存入 + 确认条数",查询留到明天。Chroma 默认用内置的本地 embedding 函数,无需 key;若改走国产 embedding API,同样必须从环境变量读 key。下面代码为**教学演示,非产物答案**。
 
 ```python
 import chromadb
-client = chromadb.Client()                 # 本地客户端(内存版;生产可换持久化)
+client = chromadb.Client()                 # 内存客户端(进程结束即丢);要持久化改 client = chromadb.PersistentClient(path="./chroma_db")
 col = client.create_collection("kb")        # 建一个集合(≈ 建表)
 col.add(
     documents=["杭州是浙江省会", "西湖在杭州"],  # Chroma 自动生成 embedding
-    ids=["d1", "d2"],                        # 每条必须有唯一 id
+    ids=["d1", "d2"],                        # 每条必须有唯一 id;重复 id 会抛 DuplicateIDError
 )
 print(col.count())                           # 已存入的向量条数
 ```
 
 ### 教材与章节
 
-- 主教材:尚硅谷 LangChain 从入门到实战(A级)— 向量数据库与 embedding 章节:https://www.atguigu.com/video/346/
-- 官方文档速查:Chroma 官方文档(集合/存取/持久化):https://docs.trychroma.com/ ;Milvus 官方文档(生产级向量库,认知):https://milvus.io/docs/ ;检索词"Chroma 向量库 中文 教程"、"embedding 向量化 是什么"。
-- 概念补充:Datawhale LLM 入门教程(A级)— 向量与语义检索:https://datawhalechina.github.io/llm-cookbook/
-- embedding 模型接入(国产,api_key 环境变量):阿里云百炼 https://help.aliyun.com/zh/model-studio/qwen-function-calling
+- 主教材:尚硅谷 LangChain 从入门到实战(A级)— 91-92 集(嵌入模型与向量化举例)、93-95 集(向量存储/数据存储/检索方法):https://www.atguigu.com/video/346/
+- 官方文档速查:Chroma Getting Started(Client/create_collection/add/query/count)https://docs.trychroma.com/docs/overview/getting-started ;Manage Collections(add/count/peek)https://docs.trychroma.com/docs/collections/manage-collections ;Python Client 参考(PersistentClient/EphemeralClient/create_collection)https://docs.trychroma.com/reference/python ;Collection 参考(add 的 DuplicateIDError、get/count/query)https://docs.trychroma.com/reference/python/collection ;Milvus 官方文档(生产级向量库,认知):https://milvus.io/docs/ ;检索词"Chroma 向量库 中文 教程"、"embedding 向量化 是什么"。
+- 概念补充:Datawhale LLM 入门教程(A级)— C4/4 向量数据库与词向量 https://datawhalechina.github.io/llm-cookbook/C4/4.%20向量数据库与词向量%20Vectorstores%20and%20Embeddings.md (真讲 embeddings 概念与 chromadb 用法;示例为旧版 LangChain/OpenAI 写法)
+- embedding 模型接入(国产,api_key 环境变量):阿里云百炼「向量化」页 https://help.aliyun.com/zh/model-studio/embedding (OpenAI 兼容 / DashScope 调用、DASHSCOPE_API_KEY 环境变量、text-embedding 系列与维度)
+- ⚠ 勿顺翻:Chroma 页的 metadata where 过滤等属进阶,本周只读"建库/写入/计数/query";Datawhale C4/5 检索属明天(Day46)、C4/6 问答属 Day47;主教材 47-77 集属第09周——想试请放 day45/beyond/
 
 ### 时间分配
 
@@ -238,7 +246,7 @@ print(col.count())                           # 已存入的向量条数
   - 输入:一组文档片段;输出:打印成功写入的条数、集合名称、以及其中一条片段的向量维度(如可取)
   - 必须覆盖行为:写入前后用 count 对比、重复 id 的处理提示、每步有 print
   - 所用知识点清单:embedding、向量数据库(Chroma)、create_collection/add/count、文档切分(承接 day44)、os.environ 读 key、for、enumerate、print、f-string
-- [ ] 补记 学习产物/第07周/day45/index.md:覆盖全部学习内容
+- [ ] 补记 学习产物/第07周/day45/index.md:覆盖全部学习内容(代码块纯 Python 可运行,禁混 JS 语法);末两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)
 
 ### JS→Python对照笔记
 
@@ -279,7 +287,7 @@ print(col.count())                           # 已存入的向量条数
 
 ### 讲解
 
-结论先行:检索就是"用问题去库里找最像的几段资料"。你把查询文本交给 retriever,它向量化后做最近邻搜索,返回 topK 个片段及其距离/相似度。K 太小可能漏关键信息、太大会引入噪声,通常 2-5 起步再调。今天只练"查得准不准",把命中片段打印出来肉眼判断,明天再把它们拼进提示交给模型作答。
+结论先行:检索就是"用问题去库里找最像的几段资料"。你把查询文本交给 retriever,它向量化后做最近邻搜索,返回 topK 个片段及其距离/相似度。K 太小可能漏关键信息、太大会引入噪声,通常 2-5 起步再调。今天只练"查得准不准",把命中片段打印出来肉眼判断,明天再把它们拼进提示交给模型作答。注意:Chroma 不会判断"有没有相关内容",库里没有相关片段时照样返回最近的 K 条;要识别"无相关内容",需自己设一个 distances 阈值来判断。下面代码为**教学演示,非产物答案**。
 
 ```python
 res = col.query(
@@ -293,9 +301,10 @@ print(res["ids"])                  # 命中片段的 id(明天做引用雏形用
 
 ### 教材与章节
 
-- 主教材:尚硅谷 LangChain 从入门到实战(A级)— 检索器与相似度检索章节:https://www.atguigu.com/video/346/
-- 官方文档速查:Chroma 官方文档(query / n_results / distances):https://docs.trychroma.com/ ;LangChain 官方文档(Retriever):https://python.langchain.com/ ;检索词"向量检索 topK 相似度 中文"、"retriever as_retriever 用法"。
-- 概念补充:Datawhale LLM 入门教程(A级)— 语义检索:https://datawhalechina.github.io/llm-cookbook/
+- 主教材:尚硅谷 LangChain 从入门到实战(A级)— 96-97 集(检索器介绍与不同检索策略):https://www.atguigu.com/video/346/
+- 官方文档速查:Chroma Getting Started(query_texts/n_results/distances 返回示例)https://docs.trychroma.com/docs/overview/getting-started ;Collection 参考(query 参数)https://docs.trychroma.com/reference/python/collection ;LangChain「Build a semantic search engine」的 Use retrievers 节 https://docs.langchain.com/oss/python/langchain/knowledge-base.md ;Retriever 集成索引 https://docs.langchain.com/oss/python/integrations/retrievers/index.md ;检索词"向量检索 topK 相似度 中文"、"retriever as_retriever 用法"。
+- 概念补充:Datawhale LLM 入门教程(A级)— C4/5 检索 https://datawhalechina.github.io/llm-cookbook/C4/5.%20检索%20Retrieval.md (概念参考,示例为旧版 LangChain 写法)
+- ⚠ 勿顺翻:Chroma 的 where 元数据过滤、LangChain 的 retrieval-optimization(混合检索/重排 rerank)与 knowledge-base 后半段均属进阶/第08周;Datawhale C4/6 问答属明天(Day47)、C4/7 聊天属后续——想试请放 day46/beyond/
 
 ### 时间分配
 
@@ -315,7 +324,7 @@ print(res["ids"])                  # 命中片段的 id(明天做引用雏形用
   - 输入:一个查询字符串 + K 值;输出:打印命中的 K 个片段内容、各自的相似度/距离、以及片段 id
   - 必须覆盖行为:演示不同 K(如 1 与 3)返回条数的差异、对"库里没有相关内容"的查询给出可辨识的打印、每步有 print
   - 所用知识点清单:检索器、相似度/距离、topK(n_results)、向量数据库(Chroma,承接 day45)、list 索引、for、print、f-string
-- [ ] 补记 学习产物/第07周/day46/index.md:覆盖全部学习内容
+- [ ] 补记 学习产物/第07周/day46/index.md:覆盖全部学习内容(代码块纯 Python 可运行,禁混 JS 语法);末两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)
 
 ### JS→Python对照笔记
 
@@ -351,28 +360,31 @@ print(res["ids"])                  # 命中片段的 id(明天做引用雏形用
 - 把 topK 检索片段拼成"上下文(context)"字符串
 - 用带 context 与 question 两个变量的 ChatPromptTemplate 约束"仅根据资料回答"
 - 用 LCEL 把 prompt | model | parser 串成生成链并 invoke
-- key 安全:模型与 embedding 的 key 均环境变量读取
+- key 安全:模型 key 从环境变量读;embedding 若走国产 API,key 同样从环境变量读(用 Chroma 默认内置 embedding 函数则无 key 一项)
 
 ### 讲解
 
-结论先行:RAG 的整合点是"把检索到的片段作为 context 注入提示,并要求模型只依据 context 作答"。这样模型回答的是"你的私有资料",而非凭空编造(降低幻觉)。结构上分两层:检索层负责找资料,生成层(昨天的 LCEL 链)负责基于资料作答。今天把两层接起来,就是最小 RAG 闭环——也是明天周检测要盲写的核心。
+结论先行:RAG 的整合点是"把检索到的片段作为 context 注入提示,并要求模型只依据 context 作答"。这样模型回答的是"你的私有资料",而非凭空编造(降低幻觉)。结构上分两层:检索层负责找资料,生成层(Day43 的 LCEL 链)负责基于资料作答。今天把两层接起来,就是最小 RAG 闭环——也是 Day49 周检测要盲写的核心。下面代码为**教学演示,非产物答案**。
 
 ```python
-context = "\n".join(hits)          # hits = retriever 返回的 topK 片段
-prompt = ChatPromptTemplate.from_template(
-    "仅根据资料回答,资料中没有就说不知道。\n资料:\n{context}\n问题:{question}"
-)
-chain = prompt | model | StrOutputParser()
-answer = chain.invoke({"context": context, "question": q})
-print(answer)   # 模型基于检索到的资料作答,而非凭空生成
+context = "\n".join(hits)          # hits 是 topK 片段文本的字符串列表(从 query 结果的 documents[0] 或 Document 的 page_content 取出)
+if not hits:                        # 检索为空(或全部高于 distances 阈值)时的兜底
+    print("资料中未找到相关内容,无法回答。")
+else:
+    prompt = ChatPromptTemplate.from_template(
+        "仅根据资料回答,资料中没有就说不知道。\n资料:\n{context}\n问题:{question}"
+    )
+    chain = prompt | model | StrOutputParser()
+    print(chain.invoke({"context": context, "question": q}))   # 模型基于检索到的资料作答,而非凭空生成
 ```
 
 ### 教材与章节
 
-- 主教材:尚硅谷 LangChain 从入门到实战(A级)— RAG 综合案例章节:https://www.atguigu.com/video/346/
-- 官方文档速查:LangChain Python 官方文档(RAG / Retrieval QA):https://python.langchain.com/ ;检索词"RAG 全链路 检索增强生成 中文 实战"。
-- 概念补充:Datawhale LLM 入门教程(A级)— RAG 原理:https://datawhalechina.github.io/llm-cookbook/
-- 模型接入(国产,api_key 环境变量):DeepSeek https://api-docs.deepseek.com/zh-cn/ ;智谱 GLM https://docs.bigmodel.cn/cn/guide/develop/http/introduction ;阿里云百炼 https://help.aliyun.com/zh/model-studio/qwen-function-calling
+- 主教材:尚硅谷 LangChain 从入门到实战(A级)— 98 集(RAG 结合大模型的使用举例)、99 集(综合案例:智能对话助手):https://www.atguigu.com/video/346/
+- 官方文档速查:LangChain「Build a semantic search engine with LangChain」(建文档→嵌入→向量库→索引→查询→retrievers→拼 context 交给模型)https://docs.langchain.com/oss/python/langchain/knowledge-base.md ;检索词"RAG 全链路 检索增强生成 中文 实战"。
+- 概念补充:Datawhale LLM 入门教程(A级)— C4/6 问答 https://datawhalechina.github.io/llm-cookbook/C4/6.%20问答%20Question%20Answering.md (概念参考)
+- 模型封装:同 Day43「教材与章节」(ChatDeepSeek / ChatQwen / ChatOpenAI 三选一,key 走环境变量)
+- ⚠ 勿顺翻:knowledge-base 页的 retrieval-optimization/混合检索/rerank 属第08周;Datawhale C4/7 聊天、主教材 47-77 集属第09周——想试请放 day47/beyond/
 
 ### 时间分配
 
@@ -389,11 +401,11 @@ print(answer)   # 模型基于检索到的资料作答,而非凭空生成
 - [ ] 编写 学习产物/第07周/day47/rag_chain_qa.py:最小 RAG 问答(项目日,≤150行)
   - 完整链路:读入本地文档→切分→向量化写入 Chroma→对用户问题做 topK 检索→把命中片段拼成 context→用 LCEL 链调国产大模型基于 context 生成答案
   - 提示模板须约束"仅根据资料回答,资料中没有就说不知道",以降低幻觉
-  - 模型与 embedding 的 api_key 均从环境变量读取,零硬编码
+  - 模型的 api_key 必须从环境变量读取,零硬编码;embedding 若走国产 API,api_key 同样用 os.environ 读取(用 Chroma 默认内置 embedding 函数则无需 key)
   - 输入:一个用户问题;输出:打印检索命中的片段(来源)、最终答案
   - 必须覆盖行为:检索为空时的兜底回答、每步有 print(切分数/命中数/答案)、python rag_chain_qa.py 一次跑通
   - 所用知识点清单:RAG 全链路(加载/切分/向量化/检索/生成)、LCEL(`|`)、ChatPromptTemplate、StrOutputParser、向量数据库(Chroma)、os.environ 读 key、字符串 join、for、print、f-string
-- [ ] 补记 学习产物/第07周/day47/index.md:覆盖设计思路与全部学习内容
+- [ ] 补记 学习产物/第07周/day47/index.md:覆盖设计思路与全部学习内容(代码块纯 Python 可运行,禁混 JS 语法);末两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)
 
 ### JS→Python对照笔记
 
@@ -433,13 +445,13 @@ print(answer)   # 模型基于检索到的资料作答,而非凭空生成
 
 ### 讲解
 
-结论先行:低代码平台的价值是"把 RAG 全链路封装成可视化配置 + 一个 HTTP 接口"。你在平台上传文档、选模型、发布,平台就给你一个调用地址和密钥;Python 侧只需用 requests 发一个 POST、带上 query,就能拿回答案。密钥务必放环境变量。今天以"动手搭出一个能问答的应用 + 用脚本调通它"为目标,代码量很小,重点在平台操作与工程认知。
+结论先行:低代码平台的价值是"把 RAG 全链路封装成可视化配置 + 一个 HTTP 接口"。你在平台上传文档、选模型、发布,平台就给你一个调用地址和密钥;Python 侧只需用 requests 发一个 POST、带上 query,就能拿回答案。密钥务必放环境变量。今天以"动手搭出一个能问答的应用 + 用脚本调通它"为目标,代码量很小,重点在平台操作与工程认知。注意:请求地址要写到完整端点(基地址如 https://api.dify.ai/v1 加上 /chat-messages),只填基地址会 404。下面代码为**教学演示,非产物答案**。
 
 ```python
 import os, requests
 API_KEY = os.environ["DIFY_API_KEY"]              # 零硬编码,从环境变量读
 resp = requests.post(
-    os.environ["DIFY_ENDPOINT"],                  # 平台发布的调用地址,也放环境变量
+    os.environ["DIFY_ENDPOINT"],                  # 完整接口地址=基地址(如 https://api.dify.ai/v1)+ /chat-messages,放环境变量
     headers={"Authorization": f"Bearer {API_KEY}"},
     json={"query": "商品退货流程?", "inputs": {}, "response_mode": "blocking", "user": "me"},
     timeout=30,
@@ -449,9 +461,11 @@ print(resp.json()["answer"])                       # 平台已完成 RAG,这里�
 
 ### 教材与章节
 
-- 主教材/官方文档:Dify 官方文档(知识库/应用发布/API 调用):https://docs.dify.ai/ ;Coze(扣子)官方站点与文档:https://www.coze.cn/ ;检索词"Dify 官方文档 中文 知识库"、"Coze 扣子 创建 Bot API 调用"。
-- 视频(A级):尚硅谷 LangChain 从入门到实战(低代码/RAG 应用相关章节可对照理解):https://www.atguigu.com/video/346/
-- HTTP 调用复习:requests 中文文档:https://requests.readthedocs.io/zh-cn/latest/
+- 主教材/官方文档:Dify 官方文档 https://docs.dify.ai/ ;Dify API 入门(获取 API Key、基地址 https://api.dify.ai/v1、各应用类型端点)https://docs.dify.ai/en/api-reference/guides/get-started.md ;Chat App API(chat-messages 发送消息)https://docs.dify.ai/en/api-reference/guides/chat.md ;检索词"Dify 官方文档 中文 知识库"。
+- Coze(扣子):官方站点 https://www.coze.cn/ (2026-12-24 抓取仅得 JS 壳标题,疑似改版,需人工确认;可改按检索词"扣子 开发者文档 发布 API 个人访问令牌"自查);本周产出是"Dify 或 Coze 二选一",以 Dify 路线为主即可。
+- 视频(A级):尚硅谷 LangChain 从入门到实战(98-99 集 RAG 综合案例可对照理解;该课无 Dify/Coze 低代码章节):https://www.atguigu.com/video/346/
+- HTTP 调用复习:requests 英文 quickstart(POST/headers/json=/timeout)https://requests.readthedocs.io/en/stable/user/quickstart/ ;中文可回看廖雪峰 17.2 requests https://liaoxuefeng.com/books/python/third-party-modules/requests/index.html
+- ⚠ 勿顺翻:Dify 文档的 Workflow/Chatflow 编排、Agent、知识库 API 属后续或进阶,本周只搭"知识库问答应用 + 调一次 chat-messages";主教材 47-77 集属第09周——想试请放 day48/beyond/
 
 ### 时间分配
 
@@ -472,7 +486,7 @@ print(resp.json()["answer"])                       # 平台已完成 RAG,这里�
   - 输入:一个查询问题;输出:打印平台返回的答案
   - 【超前】引用雏形(最小片段,仅识别):若平台返回中含来源/引用字段,额外打印一条"来源"信息即可;正式的引用标注与来源编号规则第08周首教,本日不深入
   - 所用知识点清单:Dify/Coze 入门、requests、os.environ 读 key、JSON 响应解析、异常/超时提示、print、f-string;【超前】引用雏形(最小片段)
-- [ ] 补记 学习产物/第07周/day48/index.md:覆盖平台配置步骤、API 调用要点、低代码与手写 RAG 的取舍
+- [ ] 补记 学习产物/第07周/day48/index.md:覆盖平台配置步骤、API 调用要点、低代码与手写 RAG 的取舍(代码块纯 Python 可运行,禁混 JS 语法);末两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)
 
 ### JS→Python对照笔记
 
@@ -502,7 +516,7 @@ print(resp.json()["answer"])                       # 平台已完成 RAG,这里�
 
 ### 周检测(限时任务)
 
-任务:45分钟内,不看教材、不看本周产物,独立盲写 学习产物/第07周/day49/kb_qa_check.py:
+任务:限时盲写(通过线≤90min;45min 为熟练参考线),不看教材、不看本周产物,独立盲写 学习产物/第07周/day49/kb_qa_check.py:
 
 1. 读入一小段本地文档(可程序内先用 with open("w") 生成一份几行中英文的 sample 文档,保证文件必存在)。
 2. 用文本切分器把文档按设定的 chunk_size / chunk_overlap 切成片段。
@@ -513,19 +527,20 @@ print(resp.json()["answer"])                       # 平台已完成 RAG,这里�
 
 通过标准(须全部满足):
 
-- 45分钟内完成,python kb_qa_check.py 一次跑通、无未捕获异常;
+- 限时完成(通过线≤90min;45min 为熟练参考线),python kb_qa_check.py 一次跑通、无未捕获异常;
 - 正确完成"切分→向量化→检索→生成"完整闭环,答案确实基于检索到的资料;
 - 模型/embedding 的 api_key 均从环境变量读取,零硬编码;
 - 仅用截至 day49 的闭包知识点(本周新增首教 + 前六周已学),第三方库仅限 venv 内已装并写入 requirements.txt 的 langchain/chromadb 等;
-- ≤180 行(周末检测放宽)。
+- ≤180 行(周末检测放宽);
+- day49/index.md 覆盖检测复盘与要点,末两行自检已写(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)。
 
 未通过补救方案:
 
-- 仅个别 API 用法或参数写错 → 当天用缓冲 1h 对照 Day43/Day46/Day47 讲解订正,次日重盲写一次(≤45min);
+- 仅个别 API 用法或参数写错 → 当天用缓冲 1h 对照 Day43/Day46/Day47 讲解订正,次日限时重盲写一次(目标45min 熟练线,通过线≤90min);
 - 检索或生成链路不通 → 重做 Day46(检索)+ Day47(整合),再补一次盲写;
 - 严重超时(>90min)或结构混乱 → 本周降级:第08周前 2 天先补 RAG 全链路欠账,再进入引用标注/rerank/评测,闸门顺延但不取消。
 
-### 周日对账清单(4步)
+### 周日对账清单(5步)
 
 1. 产物核对(逐项✅/❌/⚠️):
    - day43/langchain_hello.py ☐ day43/extra/extra_chain_two_steps.py ☐ day43/index.md ☐
@@ -534,24 +549,25 @@ print(resp.json()["answer"])                       # 平台已完成 RAG,这里�
    - day46/retriever_demo.py ☐ day46/extra/extra_retriever_compare.py ☐ day46/index.md ☐
    - day47/rag_chain_qa.py ☐ day47/extra/extra_rag_multi_q.py ☐ day47/index.md ☐
    - day48/dify_coze_demo.py ☐ day48/extra/extra_platform_compare.py ☐ day48/index.md ☐
-   - day49/kb_qa_check.py(检测产物)☐
+   - day49/kb_qa_check.py(检测产物)☐ day49/index.md ☐
    - requirements.txt(含 langchain/chromadb 等本周依赖)☐
 2. 填 README 进度跟踪表:完成% / 自评 1-5 / 卡点 / 补救。
 3. 缺产物处理:缺 1-2 项用缓冲日补;缺 ≥3 项 → 第08周前 2 天改补欠账。
-4. 验收:每个 .py 必须 `python xxx.py` 跑通;确认 api_key 全部走环境变量、无任何硬编码泄漏。
+4. 验收:每个 .py 必须 `python xxx.py` 跑通;确认 api_key 全部走环境变量、无任何硬编码泄漏;并逐日确认 index.md 末两行自检已写。
 5. 备案提醒:本周提交域名备案(周期 2-4 周,主计划要求 RAG 阶段即提交),为第14周作品公网部署提前铺路;记录提交时间与预计下号时间。
 
 ## 周尾附录:完整知识点累计清单(截至第07周day49)
 
-第01-06周(已有):基础类型、print/input、f-string、控制流、字符串切片与方法、list/tuple/dict/set、推导式、切片进阶、生成器表达式、random、datetime;def/docstring、参数全体系、lambda、map/filter、模块与包、import、闭包、nonlocal、装饰器概念;OOP(class/继承/多态/魔术方法/isinstance/type)、文件读写(open/with/模式/encoding)、异常全体系(try/except/else/finally/raise/自定义异常);venv/pip/requirements.txt、requests、正则 re、类型提示 typing、asyncio;大模型 SDK 调用、环境变量读 key、Chat API、Prompt 工程、结构化输出 JSON Mode;流式 Streaming、Function Calling、多轮上下文管理。
+第01-06周(已有):基础类型、print/input、f-string、控制流、字符串切片与方法、list/tuple/dict/set、推导式、切片进阶、生成器表达式、random、datetime;def/docstring、参数全体系(含 *args/**kwargs)、lambda、map/filter、模块与包、import、闭包、nonlocal、装饰器概念;OOP(class/继承/多态/魔术方法/isinstance/type/issubclass)、文件读写(open/with/模式/encoding)、异常全体系(try/except/else/finally/raise/自定义异常);venv/pip/requirements.txt、requests、正则 re、类型提示 typing、asyncio;大模型 SDK 调用、环境变量读 key、Chat API、Prompt 工程、结构化输出 JSON Mode、json.loads/json.dumps、pathlib(day29 增补);流式 Streaming、Function Calling、多轮上下文管理。
 
 第07周(本周新增):
 
-- LangChain:模型封装(国产大模型接入)、ChatPromptTemplate、输出解析器 StrOutputParser
+- LangChain:模型封装(国产大模型接入 ChatDeepSeek/ChatQwen/ChatOpenAI)、ChatPromptTemplate(from_template/from_messages)、输出解析器 StrOutputParser
 - LCEL:`|` 管道组合(Runnable),chain.invoke 一次跑完"填模板→模型→解析"
-- 向量数据库:embedding(文本→向量)、Chroma 建库/写入(add/count)、query 检索、相似度/距离、topK(n_results);Milvus/Faiss 定位认知
+- 文档加载与切分:Document Loader、RecursiveCharacterTextSplitter(langchain_text_splitters)、chunk_size/chunk_overlap
+- 向量数据库:embedding(文本→向量,Chroma 默认内置函数/国产 API)、Chroma 建库/写入(create_collection/add/count)、重复 id 的 DuplicateIDError、持久化 PersistentClient vs 内存客户端、query 检索返回结构(documents/distances/ids)、相似度/距离、topK(n_results);Milvus/Faiss 定位认知
 - RAG 全链路:文档加载→切分(chunk_size/chunk_overlap)→向量化→检索(retriever)→拼 context→基于资料生成(降低幻觉)
-- Dify/Coze 入门:低代码可视化搭 RAG 应用、发布获取 HTTP API、用 requests 调用
+- Dify/Coze 入门:低代码可视化搭 RAG 应用、发布获取 HTTP API(完整端点=基地址+/chat-messages)、用 requests 调用
 - 【超前】识别项(不要求掌握):引用雏形(回答可回溯来源,正式引用标注第08周首教)
 
 下周预告(第08周day50-56):RAG 进阶——引用标注(答案附来源编号)、重排 rerank(含混合检索召回后的二次排序)、RAG 评测方法(构建 30-50 条测试集、命中率/召回率报告)。据 2026 市场修订,评测能力是 AI 应用岗"效果评估"面试弹药的关键一环,也为项目1 README 提供真实数据。

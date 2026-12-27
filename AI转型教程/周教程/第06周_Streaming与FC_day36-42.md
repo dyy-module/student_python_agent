@@ -1,6 +1,6 @@
 # 第06周 · 流式 Streaming + Function Calling
 
-> 与主计划的差异说明:本周对应修订版路线图「阶段2后段」(17周映射第06周),主题为流式Streaming、Function Calling,承接第05周国产大模型API(通义千问/DeepSeek/GLM)。**day42 为阶段2闸门**(里程碑口径:限时1h写「AI作文批改器」,含类+类型提示+流式+至少一个 Function Calling 工具调用并回填,45分钟内完成;FC 并入闸门已于 2026-11-29 回写里程碑表与骨架总表),使闸门产物同时覆盖「流式+FC」两大阶段2核心能力,与主计划单一事实源保持一致。骨架固定产物「流式聊天机器人/FC助手/AI客服demo」映射为 stream_chat.py、fc_executor.py 与 multi_tools.py、assistant_cli.py。Day22 已解禁第三方库,本周产物使用 OpenAI 兼容 SDK(如 openai)与 requests,均为合规依赖;**所有 API key 一律从环境变量读取,零硬编码**。
+> 与主计划的差异说明:本周对应修订版路线图「阶段2后段」(17周映射第06周),主题为流式Streaming、Function Calling,承接第05周国产大模型API(通义千问/DeepSeek/GLM)。**day42 为阶段2闸门**(里程碑口径:限时写「AI作文批改器」,含类+类型提示+流式+至少一个 Function Calling 工具调用并回填;通过线≤90min、45min 为熟练参考线〔2026-12-27 时限口径修订〕;FC 并入闸门已于 2026-11-29 回写里程碑表与骨架总表),使闸门产物同时覆盖「流式+FC」两大阶段2核心能力,与主计划单一事实源保持一致。骨架固定产物「流式聊天机器人/FC助手/AI客服demo」映射为 stream_chat.py、fc_executor.py 与 multi_tools.py、assistant_cli.py。Day22 已解禁第三方库,本周产物使用 OpenAI 兼容 SDK(如 openai)与 requests,均为合规依赖;**所有 API key 一律从环境变量读取,零硬编码**。
 > 变更记录:首版(基于2026市场修订版生成)
 > v1.1(2026-11-29 第06周检测订正):①模型名 deepseek-chat→deepseek-flash(旧名2026-07-24停用,第05周 v1.1 已订正、本周连带漏改,演示6处);②DeepSeek 教材锚点由 platform 旧域(实测429反爬)切换已核验新域 api-docs.deepseek.com 专页:流式=Chat API 参考页 200(Streaming)段(chunk/delta/finish_reason/[DONE] 完整SSE示例,sitemap 证实无流式专页),FC=guides/tool_calls 专页(完整闭环;页内延迟加载/strict 模式属超前勿顺翻);③智谱两处锚点由 HTTP 介绍页(不讲 delta 消费、无工具内容)换 llms.txt 目录实测专页:capabilities/streaming(流式消息)与 capabilities/function-calling(工具调用,含3工具多工具+未知函数兜底);④撤掉3处不讲流式/FC 的 Datawhale 链接(_sidebar.md 实测无此章节,"大模型 API 调用"章名不存在);⑤廖雪峰/菜鸟根链接落到章节级:7.4 生成器 advanced/generator/index.html(站点侧栏目录推得,下一页7.5迭代器勿顺翻)、菜鸟 python3-iterator-generator.html;⑥全周补"勿顺翻"提醒(百炼 FC 页并行/强制工具调用节、DeepSeek tool_calls 页后半);⑦各日产出补现行交检口径"index.md 末两行自检";⑧Day36 补 [DONE] 认知行、"本日无超前内容"改高风险越界口径,Day36-40 代码块补"教学演示,非产物答案"标注;⑨day42 闸门 FC 要求已回写 00_验证规则与里程碑.md 与骨架总表(单一事实源)。所有替换 URL 均联网抓正文核验(2026-11-29)。
 > v1.2(2026-12-14 day37 验收闭环订正,学习者确认):①删 Day37 跟练 extra_stream_join.py——统计块数/累加全文与 day36 主产物及 extra_stream_count 重复、实时打印即主产物本体,唯一增量"先攒后打"认知价值低;换题方案(暂停恢复/生成器独立性)已被学习者 index.md 自主 demo 覆盖,按"不制造白工"原则直接删除,Day42 对账清单同步删行;②Day37 教材段勿顺翻补"菜鸟页只读『生成器』半页,前半『迭代器』节不在闭包"(合页页内越界风险,2026-12-11 检测 P2);③Day37 产出补 try/except 兜底 bullet(与所用知识点清单同步,检测 P2);④周头【超前】预警补生成器 send/throw/close 与迭代器协议归属:探索项,close() 可作中断后资源清理的可选工程项(自愿落地不判越界,day37 学习者已正确应用并笔记留痕,消除三无项)。
@@ -10,6 +10,7 @@
 > v1.6(2026-12-17 day40 检测订正):①Day40 跟练 extra_tool_registry.py 改写为 extra_registry_audit.py(原题注册表构建/dispatch 分派/错误工具名兜底三项与主产物硬性要求重复≈75% 高相似、唯一增量"遍历打印描述"价值低;新题为离线注册表↔schema 一致性审计:3 处不一致并 print「不一致点→运行时后果→修正」,不发请求不调模型,与 day38 schema 内部缺陷诊断、day39 脏 arguments 解析均不重复),Day42 对账清单同步改名;②Day40 教材段勿顺翻边界补全(day38/39 订正连带漏改):百炼页多轮对话/流式输出节属 Day41、思考开关参数勿抄,智谱页 tool_choice="auto" 为默认可省略/全量遍历属并行【超前】本日只取 tool_calls[0]/「实践建议」节输入验证与权限控制属工程扩展勿抄,DeepSeek 页扩编节(延迟加载/Anthropic/Responses/对话中间插入除配对规则段)属【超前】;③锚点注记订正:dict 注册表真出处=百炼 function_mapper(智谱页分派示例为 if/elif),百炼条目补注、智谱条目注明;④Day40 讲解代码块补 import json。核验日期 2026-12-17(三条 A 级文档均 200,今日抓正文逐条覆盖性复核)。
 > v1.7(2026-12-21 day41 检测订正):①统一流式口径并修讲解骨架——原骨架首请求非流式、仅 tool_calls 分支二次请求 stream=True,普通轮 resp 非流式却仍调 print_stream;订正为「首请求非流式探测 tool_calls:未触发则直接打印首请求答复,触发则回填后二次请求 stream=True 流式打印」,开篇叙述/学习内容/产出/验收行为③同步写清「工具轮最终答复逐块流式可见」;②讲解代码块标注由「结构骨架示意(非产物答案)」统一为「教学演示,非产物答案」(day36-40 已改、day41 漏改),骨架补「最终 assistant 答复 append 回 messages」示意行;③教材段补边界:百炼「流式输出」节演示的是首请求即 stream=True 从 delta.tool_calls 增量拼接 arguments(本日不要求仿写该模式),示例 enable_thinking 思考开关勿抄,该节下一节「Responses API 的工具调用」勿顺翻,并点名同页「多轮对话」节为多轮 messages 结构出处(补 day40 划转遗留);综合回顾三节补勿顺翻(7.5 迭代器/10.2 访问限制/12.2 调试);④Day41 跟练 extra_assistant_log.py 改写为 extra_log_probe.py(原题「给助手加日志能力」需在 extra 独立文件重建完整助手——多轮循环/工具回填/流式均为主产物硬性要求,属高相似;新题为离线日志追加探针:硬编码 4 条模拟会话事件,先 "w" 初始化再用 "a" 分两批追加写 txt,回读 print 总行数/各 role 计数/追加不覆盖结论,不发请求不写助手本体;与 day38-40 离线诊断系列一致),Day42 对账清单同步改名。核验日期 2026-12-21(三条 A 级文档与廖雪峰三节均 200,抓正文覆盖性复核)。
 > v1.8(2026-12-22 day42 检测订正):①Day42 交检口径补齐——通过标准补「index.md 末两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)——交检口径与 Day36-41 一致」,对账清单第 1 步补 day42/index.md、第 4 步补「确认 day42/index.md 末两行自检已填」(与 Day28 通过标准、Day35 对账第 4 步口径一致);②开篇里程碑括注「含类+类型提示+流式」漏写 FC,补为「含类+类型提示+流式+至少一个 Function Calling 工具调用并回填」(与主计划里程碑/通过标准一致);③通过标准「关键方法有 typing 类型提示」的「关键方法」写死为「批改入口/对外方法」;④周检测任务补第 6 步「勿用 tool_choice 强制指定工具(属【超前】识别项);靠工具 description 写清用途、prompt 明确要求用工具统计,引导模型自主触发」;⑤周尾附录【超前】识别项补「生成器 send/throw/close 与迭代器协议(探索项)」(与周头 v1.2 预警同步),「第01-05周(已有)」累计清单补 issubclass 与 pathlib 路径处理(day29 增补),周头前置闭包同步补两项(连带第05周附录 v2.1 同补 pathlib)。核验日期 2026-12-22。
+> v1.9(2026-12-27 周日对账·阶段2闸门时限口径修订,学习者确认):闸门时限由「45min内完成(最长1h)」修订为「通过线≤90min;45min 为熟练参考线(不达不判失败)」,与补救方案已有限界「严重超时(>90min)→本周降级」衔接。依据:2026-12-25 六模块重估(完整工程口径中位≈73min,区间57–94;极简口径40–50min擦边)+ 2026-12-27 学习者两次实测(essay 80min、等价复练 resume_screener 70min,均无停顿)。同步:Day42 开篇/周检测任务行/通过标准第1条/补救方案次日重盲写行/对账第2步措辞;00_验证规则周级1与里程碑表;第05周 v2.2、第07周 v1.2 及第04周/第03周/骨架总表同类 45min 措辞连带对齐;知识点排期未变。
 > 本周产物约定:固定产物置于 学习产物/第06周/dayN/<文件名>.py;跟练 extra_*.py 放 学习产物/第06周/dayN/extra/;index.md 同目录;严禁混放。
 
 ## 本周概览
@@ -583,11 +584,11 @@ while True:
 
 ## Day42(周日,7h)· 周检测 / 阶段2闸门 + 对账
 
-今天是本周闸门,也是**阶段2闸门**(里程碑:限时写「AI 作文批改器」,含类+类型提示+流式+至少一个 Function Calling 工具调用并回填,45分钟内完成)。目标是限时独立盲写一个综合程序,把「流式输出 + Function Calling 工具调用与回填 + 类封装 + 类型提示」拧成一体,验证阶段2能力已内化为肌肉记忆。通过后即可平稳进入第07周(LangChain / RAG 全链路)。
+今天是本周闸门,也是**阶段2闸门**(里程碑:限时写「AI 作文批改器」,含类+类型提示+流式+至少一个 Function Calling 工具调用并回填;通过线≤90min,45min 为熟练参考线)。目标是限时独立盲写一个综合程序,把「流式输出 + Function Calling 工具调用与回填 + 类封装 + 类型提示」拧成一体,验证阶段2能力已内化为肌肉记忆。通过后即可平稳进入第07周(LangChain / RAG 全链路)。
 
 ### 周检测(限时任务)
 
-任务:45分钟内(阶段2闸门允许最多1h),**不看教材、不看本周产物**,独立盲写 学习产物/第06周/day42/essay_grader.py:
+任务:限时盲写(通过线≤90min;45min 为熟练参考线),**不看教材、不看本周产物**,独立盲写 学习产物/第06周/day42/essay_grader.py:
 
 1. 用**类**封装一个作文批改器(如 `EssayGrader`),`__init__` 里从**环境变量**读取 API key(零硬编码)并初始化 OpenAI 兼容客户端,方法用**类型提示**标注参数与返回。
 2. 定义至少 1 个本地工具及其 JSON schema(如 `count_words` 统计作文字数 / `check_sensitive` 敏感词检查),工具对应一个本地函数(可用固定或简单计算逻辑)。
@@ -598,7 +599,7 @@ while True:
 
 通过标准(须全部满足):
 
-- 45分钟内完成(阶段2闸门最长不超过1h),`python essay_grader.py` 一次跑通、无未捕获异常;
+- 限时完成(通过线≤90min;45min 为熟练参考线),`python essay_grader.py` 一次跑通、无未捕获异常;
 - 用 class 封装,且批改入口/对外方法有 typing 类型提示;
 - 流式输出可见:批改意见逐块打印,而非一次性返回;
 - 至少一个 Function Calling 工具被正确触发、本地执行并 role=tool 回填,二次请求得到含工具结果的答复;
@@ -608,7 +609,7 @@ while True:
 
 未通过补救方案:
 
-- 仅个别语法/schema 字段写错 → 当天用缓冲1h对照 Day38/Day39 讲解订正,次日重盲写一次(≤45min);
+- 仅个别语法/schema 字段写错 → 当天用缓冲1h对照 Day38/Day39 讲解订正,次日限时重盲写一次(目标45min 熟练线,通过线≤90min);
 - 流式逻辑不通(拿不到 delta / 不换行打印) → 重做 Day36+Day37 的 stream 与生成器;
 - Function Calling 逻辑不通(tool_calls 识别 / 回填 / 二次请求) → 重做 Day38+Day39 的声明-执行-回填闭环,再补一次盲写;
 - 严重超时(>90min)或结构混乱 → 本周降级:第07周前2天先补 Streaming/FC 欠账,再进入 LangChain/RAG,闸门顺延但不取消。
@@ -623,7 +624,7 @@ while True:
    - day40/multi_tools.py ☐ day40/extra/extra_registry_audit.py ☐ day40/index.md ☐
    - day41/assistant_cli.py ☐ day41/extra/extra_log_probe.py ☐ day41/index.md ☐
    - day42/essay_grader.py(阶段2闸门检测产物)☐ day42/index.md ☐
-2. 填 README 进度跟踪表:完成% / 自评1-5 / 卡点 / 补救,并**记录阶段2闸门达成情况**(是否45min内完成、流式与 FC 是否均通过)。
+2. 填 README 进度跟踪表:完成% / 自评1-5 / 卡点 / 补救,并**记录阶段2闸门达成情况**(耗时〔通过线≤90min,45min 为熟练参考线〕、流式与 FC 是否均通过)。
 3. 缺产物处理:缺1-2项用缓冲日补;缺≥3项 → 第07周前2天改补 Streaming/FC 欠账,再进 LangChain/RAG。
 4. 验收:每个 .py 必须 `python xxx.py` 跑通;确认 essay_grader.py 的流式逐块可见、工具被触发回填、key 零硬编码,并回归一次阶段2闸门通过标准;确认 day42/index.md 末两行自检已填(①说不出出处写"无";②学了没落进行为)。
 

@@ -112,7 +112,7 @@ class ChatClient:
     ) -> None:
         self.model_name: str = str(model_name)
         # get_model_config 在这里先校验一次，非法模型尽早失败
-        self.config = get_model_config(self.model_name)
+        self.config = get_model_config(self.model_name、)
         self.client: OpenAI = client or client_create(
             self.model_name
         )  # 可注入，便于测试
