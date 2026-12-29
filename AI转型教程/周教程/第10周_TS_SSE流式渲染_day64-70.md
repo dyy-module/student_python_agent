@@ -9,7 +9,7 @@
 
 - 主题:用 TypeScript + React 打通"流式交互三要素"——逐字打字机、流式 Markdown 增量渲染、可中断,做出一个能现场演示的流式对话 demo。
 - 为什么对拿 offer 有用:流式交互是 AI 应用体验的核心(用户看到的"AI 边想边说"就是它),直接支撑作品集旗舰项目1"商品知识库导购问答"的 React SSE 流式前端;更是你相对纯 Python 背景候选人的差异化护城河——主计划把定位钉在"前端×LLM 交互层",本周就是这条叙事的第一块实证。(诚实提醒:该护城河目前为自选加分,尚无权威 JD 一手佐证,面试时以"我能把 AI 应用的交互体验做到生产级"来陈述,而非夸大为行业硬门槛。)
-- 教材使用策略:阶段4无可信中文视频直出,一律用官方文档 + 中文搜索词——MDN(SSE/EventSource/AbortController/ReadableStream 权威且中文完善)(50%)+ Vercel AI SDK 官方文档预读流式章节(30%)+ Chrome 中文实操 ai-elements(20%)。凡涉具体 API,以 MDN 官方为准,严禁依赖来路不明的 BV 号视频。
+- 教材使用策略:阶段4无可信中文视频直出,一律用官方文档 + 中文搜索词——MDN(SSE/EventSource/AbortController/ReadableStream 权威且中文完善)(50%)+ Vercel AI SDK 官方文档预读流式章节(30%)+ Chrome 中文实操 AI Elements(20%,组件库现行锚点 shadcn/ui AI Elements,原 elements.ai-sdk.dev 已弃用)。凡涉具体 API,以 MDN 官方为准,严禁依赖来路不明的 BV 号视频。
 - 本周结束时应能做到:
   1. 用 EventSource 与 fetch + ReadableStream(getReader)两种方式类型化地接收 SSE/流式分块,并说清二者取舍(GET-only vs 可 POST/带 header)。
   2. 实现打字机效果(逐字/逐块渲染)与流式 Markdown 增量渲染,并保证组件卸载时清理定时器/流。
@@ -37,10 +37,11 @@ Python 全栈(基础语法/控制流/数据结构、函数与模块、OOP、文�
 ### 学习内容
 
 - SSE 协议要点:`text/event-stream`、`data:` 行、事件分块
+- SSE 帧边界与跨 chunk 半包:按空行分帧解析 data,处理一帧被拆到两个 chunk 的情况(讲解已给缓冲区骨架)
 - EventSource 的 onmessage/onerror、连接与 close
 - fetch + ReadableStream:`res.body!.getReader()` + `TextDecoder` 逐块解码
 - 用 TS 为分块/消息建模(接口/联合类型),避免 any
-- 两种方式的取舍:EventSource(GET-only、自动重连)vs fetch 流(可 POST/带 header/可中断)
+- 两种方式的取舍:EventSource(GET-only、自动重连;HTTP/1.1 下浏览器每域最多 6 个连接,多标签页共享配额,开多条 SSE 易耗尽;HTTP/2 多路复用可放宽,默认 100 流)vs fetch 流(可 POST/带 header/可中断)
 - key 安全:流式数据来自本地 mock SSE 服务或后端代理(第13周 FastAPI),前端不硬编码任何大模型 key
 
 ### 讲解
@@ -60,15 +61,38 @@ const decoder = new TextDecoder();
 while (true) {
   const { value, done } = await reader.read();
   if (done) break;
-  console.log(decoder.decode(value));   // 逐块拿到文本
+  console.log(decoder.decode(value, { stream: true }));   // 流式解码:防多字节字符被跨 chunk 截断成乱码
 }
 ```
+
+结论先行(分帧):EventSource 自动替你分帧;fetch 路径拿到的是裸字节文本,必须自己按 SSE 规范分帧——MDN 原文"事件流中的消息由一对换行符分开。以冒号开头的行为注释行且会被忽略",剥掉 data: 前缀,"多个以 data: 开头的连续行……连接起来,在它们之间插入一个换行符"。还要处理跨 chunk 半包与一次多帧粘包:标准解法是一个持久缓冲区,每收到一块就切出完整帧,不完整的尾巴留到下一块。
+
+```ts
+// SSE 帧解析缓冲区骨架(留白盲写:[DONE] 哨兵、event:/id: 字段、注释行处理自行补齐,换行变体(\r\r)如需支持自行扩展)
+let buf = "";
+function feed(chunk: string, onEvent: (data: string) => void) {
+  buf += chunk.replace(/\r\n/g, "\n");   // 归一化CRLF,SSE允许\r\n\r\n分帧
+  let idx;
+  while ((idx = buf.indexOf("\n\n")) !== -1) {   // 空行 = 一帧结束
+    const frame = buf.slice(0, idx);
+    buf = buf.slice(idx + 2);                    // 尾巴可能是半帧,留到下一块
+    const data = frame.split("\n")
+      .filter((l) => l.startsWith("data:"))
+      .map((l) => l.slice(5).replace(/^ /, ""))   // SSE规范:仅移除一个前导空格,内容空格必须保留
+      .join("\n");                               // 多行 data 以换行连接
+    if (data) onEvent(data);
+  }
+}
+```
+
+协议桥接(【超前·认知,可选、不作验收硬项】):本周你消费的是"裸文本字节流";第11周 SDK 升级为"UI Message Stream"协议——仍是 SSE 帧,但 data: 里是类型化 JSON 事件(text-start/text-delta/text-end、tool-*、finish 等),useChat 替你解析成 message.parts;第16周面板再自定义业务层 AgentEvent JSON 契约。三层递进:传输层(SSE 分帧)不变、协议层(JSON 事件)第11周、契约层(业务四阶段)第16周。出处:https://ai-sdk.dev/docs/ai-sdk-ui/stream-protocol
 
 ### 教材与章节
 
 - 主教材/官方文档:MDN Server-Sent Events(中文,权威)— 使用 SSE:https://developer.mozilla.org/zh-CN/docs/Web/API/Server-sent_events/Using_server-sent_events ;EventSource:https://developer.mozilla.org/zh-CN/docs/Web/API/EventSource ;检索词"MDN Server-Sent Events 中文"、"fetch ReadableStream getReader 流式"。
 - 预读(A级文档):Vercel AI SDK 官方文档(流式概念,第11周正式用):https://ai-sdk.dev/docs/introduction ;检索词"SSE 前端 流式渲染 教程"。
 - mock 数据源:自己起一个极简本地 SSE 服务(如用一个 Node http 服务按 `text/event-stream` 每秒推一行),此为工具脚本、非闭包产物。
+- 环境门槛(认知,npm registry 实测 2026-12-29,可选、不作验收硬项):第11周将安装 ai@7.1.22 / @ai-sdk/react@4.0.218 / @ai-sdk/openai@4.0.145,三包 package.json engines 均为 {"node":">=22"};本周 mock 服务建议直接用 Node 22+(LTS)跑,避免第11周装包时撞引擎门槛。出处:https://registry.npmjs.org/ai/latest
 
 ### 时间分配
 
@@ -87,7 +111,7 @@ while (true) {
   - 用 TS 定义分块与解析后消息的类型(接口/联合类型),不使用 any 兜底
   - 分别用 EventSource 与 fetch + ReadableStream(getReader + TextDecoder)两条路径接收同一 mock 流,逐块打印
   - 输入:mock SSE 地址;输出:控制台/页面按到达顺序输出每个分块,并在流结束时打印"完成"
-  - 必须覆盖行为:处理流结束(done)、处理连接错误(onerror / catch)、EventSource 用完 close、fetch 流读完释放 reader;每步有可见输出
+  - 必须覆盖行为:处理流结束(done)、处理连接错误(onerror / catch)、EventSource 用完 close、fetch 流读完释放 reader;每步有可见输出;按空行分帧解析 data 并处理跨 chunk 半包(不能只裸打印 chunk)
   - 所用知识点清单:TS SSE、EventSource、fetch + ReadableStream(getReader/TextDecoder)、TS 类型建模、async/await、错误处理
 - [ ] 补记 学习产物/第10周/day64/index.md:覆盖全部学习内容(代码块为纯 TS/TSX,禁混 Python 语法)
 
@@ -101,12 +125,13 @@ while (true) {
 ### 跟练清单(放extra/)
 
 - extra_stream_to_dom.ts:把 sseClient 收到的分块实时 append 到页面一个 `<div>`(原生 DOM 或最小 React),体会"边收边显示"的最朴素形态,为明天打字机做铺垫。
+- extra_sse_frames.ts:(可选加分,不作验收硬项)实现上面的分帧缓冲区,构造"跨 chunk 半包"与"一次两帧粘包"两种边界输入验证分帧正确。
 
 ### 当日验收(合规区)
 
 | 学习内容 | 教材章节 | 当日产物 | 产物所用知识点 |
 | ---- | ---- | ---- | ---- |
-| SSE / EventSource / fetch 流类型化接收 | MDN SSE/EventSource;Vercel AI SDK 预读 | sseClient.ts | TS SSE、EventSource、fetch+ReadableStream、TS 类型、async/await、错误处理 |
+| SSE / EventSource / fetch 流类型化接收(含空行分帧与跨 chunk 半包) | MDN SSE/EventSource;Vercel AI SDK 预读 | sseClient.ts | TS SSE、EventSource、fetch+ReadableStream、TS 类型、async/await、错误处理、SSE 分帧/半包处理 |
 
 【超前】标注集中区:本日无超前内容(Vercel AI SDK/useChat 属第11周,今天只用浏览器原生 API)。
 硬约束复查:仅用 day64 闭包知识点 + 既有前端能力 ✓ TS 类型完整(无 any 兜底)✓ key 不硬编码(用本地 mock/后端代理)✓ ≤120行 ✓ extra 命名正确 ✓
@@ -151,7 +176,7 @@ function useTypewriter(text: string, speed = 50) {
 ### 教材与章节
 
 - 主教材/官方文档:MDN setInterval(中文):https://developer.mozilla.org/zh-CN/docs/Web/API/setInterval ;requestAnimationFrame(中文):https://developer.mozilla.org/zh-CN/docs/Web/API/requestAnimationFrame ;检索词"React 大模型 打字机 流式渲染"、"打字机效果 useEffect 清理"。
-- 实操参考(A级):Chrome 中文 Prompt UI / ai-elements:https://developer.chrome.google.cn/blog/prompt-ui-ai-elements-with-vercel-ai?hl=zh_cn 。
+- 实操参考(A级):Chrome 中文 Prompt UI / ai-elements:https://developer.chrome.google.cn/blog/prompt-ui-ai-elements-with-vercel-ai?hl=zh_cn;组件库现行锚点:shadcn/ui AI Elements https://ui.shadcn.com/docs/ai-elements (原 elements.ai-sdk.dev 已于2026年11月底弃用,组件页已下线)
 
 ### 时间分配
 
@@ -228,7 +253,7 @@ return <ReactMarkdown>{md}</ReactMarkdown>;
 ### 教材与章节
 
 - 主教材/官方文档:react-markdown 官方仓库(README 用法):https://github.com/remarkjs/react-markdown ;MDN 渲染性能(中文,认知节流):https://developer.mozilla.org/zh-CN/docs/Web/API/Performance ;检索词"流式 Markdown 增量渲染 React"、"react-markdown 流式 未闭合代码块"。
-- 实操参考(A级):Chrome 中文 Prompt UI / ai-elements(含流式消息渲染):https://developer.chrome.google.cn/blog/prompt-ui-ai-elements-with-vercel-ai?hl=zh_cn 。
+- 实操参考(A级):Chrome 中文 Prompt UI / ai-elements(含流式消息渲染):https://developer.chrome.google.cn/blog/prompt-ui-ai-elements-with-vercel-ai?hl=zh_cn;组件库现行锚点:shadcn/ui AI Elements https://ui.shadcn.com/docs/ai-elements (原 elements.ai-sdk.dev 已于2026年11月底弃用,组件页已下线) 流式 Markdown 容错渲染的现行专用库:Streamdown(Vercel 官方,为 AI 流式设计;parseIncompleteMarkdown 默认开启,经 remend 自动补全未闭合的加粗/链接/代码块):https://streamdown.ai/docs ;react-markdown 仍是有效基础选择,Streamdown 为流式场景增强(可选,不作验收硬项)。
 
 ### 时间分配
 
@@ -477,7 +502,7 @@ export default function StreamChatDemo() {
 ### 教材与章节
 
 - 主教材/官方文档:MDN ReadableStream / AbortController(复习,中文):https://developer.mozilla.org/zh-CN/docs/Web/API/ReadableStream ;检索词"React 流式对话 组件 打字机 Markdown 中断 实战"。
-- 实操参考(A级):Chrome 中文 Prompt UI / ai-elements(流式对话 UI 范式):https://developer.chrome.google.cn/blog/prompt-ui-ai-elements-with-vercel-ai?hl=zh_cn ;Vercel AI SDK 文档(对照):https://ai-sdk.dev/docs/introduction 。
+- 实操参考(A级):Chrome 中文 Prompt UI / ai-elements(流式对话 UI 范式):https://developer.chrome.google.cn/blog/prompt-ui-ai-elements-with-vercel-ai?hl=zh_cn ;Vercel AI SDK 文档(对照):https://ai-sdk.dev/docs/introduction;组件库现行锚点:shadcn/ui AI Elements https://ui.shadcn.com/docs/ai-elements (原 elements.ai-sdk.dev 已于2026年11月底弃用,组件页已下线)
 
 ### 时间分配
 
@@ -572,7 +597,7 @@ export default function StreamChatDemo() {
 
 第10周(本周新增):
 
-- TS SSE:EventSource(GET-only、自动重连)、fetch + ReadableStream(getReader + TextDecoder 逐块解码)、用 TS 为分块/消息类型化、两种方式的取舍
+- TS SSE:EventSource(GET-only、自动重连、HTTP/1.1 每域 6 连接上限)、fetch + ReadableStream(getReader + TextDecoder 逐块解码,decode 带 { stream: true } 防跨 chunk 乱码)、SSE 空行分帧与缓冲区半包处理、用 TS 为分块/消息类型化、两种方式的取舍
 - 流式渲染:流式 Markdown 增量渲染(累积 buffer + 整体重解析、半截语法容错)、中断控制(AbortController/AbortSignal、AbortError 识别、主动中断 vs 真错误)、自定义 hook 整合(useStreamChat:messages/loading/send/stop)
 - 打字机效果:游标推进 + slice 截取、setInterval/rAF、useEffect 清理防泄漏防串字、速度可控
 - 【超前】识别项(不要求掌握):会话状态管理雏形(多会话,第11周首教);Vercel AI SDK useChat(第11周正式教,本周作对照预读)

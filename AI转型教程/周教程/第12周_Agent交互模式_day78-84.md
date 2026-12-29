@@ -9,7 +9,7 @@
 
 - 主题:把后端 Agent 的执行过程"前端化"——用可辨识的类型建模 Agent 交互轨迹(规划→调用→观察→结果),沉淀一套组件库级 React 流式对话组件(消息/流式文本/工具卡片/对话容器),最终整合成可演示的「Agent 执行可视化面板」。
 - 为什么对拿 offer 有用:本周是"前端×LLM 交互层"差异化叙事的收口——它把你第09周做的后端 Agent(ReAct/Tool/Memory/LangGraph)与第10-11周的前端流式(SSE/打字机/useChat/工具调用可视化)打通,形成一个能当场演示的完整作品「Agent 执行可视化面板」,这正是主计划列的差异化项目;一套可复用的流式对话组件是 AI 前端岗最直接的 Portfolio 作品(JD 高频:流式对话、生成式 UI、Agent 交互可视化),也是项目2「营销活动配置 Copilot」的组件底座。
-- 教材使用策略:阶段4无可信中文视频直出,一律用官方文档 + 中文搜索词——主教材 Vercel AI SDK 官方文档(useChat/流式)+ Chrome 中文实操(Prompt UI / ai-elements)+ LangChain.js 官方文档;流式底层复习 MDN SSE 中文文档。英文文档借翻译工具精读(计入每日英语 0.5h),先看 overview 建立骨架,再抠组件封装与类型细节。绝不杜撰 BV 号或视频链接。
+- 教材使用策略:阶段4无可信中文视频直出,一律用官方文档 + 中文搜索词——主教材 Vercel AI SDK 官方文档(useChat/流式)+ Chrome 中文实操(Prompt UI / AI Elements;组件库现行锚点 shadcn/ui AI Elements https://ui.shadcn.com/docs/ai-elements ,原 elements.ai-sdk.dev 已弃用)+ LangChain.js 官方文档;流式底层复习 MDN SSE 中文文档。英文文档借翻译工具精读(计入每日英语 0.5h),先看 overview 建立骨架,再抠组件封装与类型细节。绝不杜撰 BV 号或视频链接。
 - 本周结束时应能做到:
   1. 用 TS 可辨识联合建模 Agent 交互四类节点(规划/调用/观察/结果),并前端渲染成执行轨迹时间线。
   2. 用 useReducer 管理对话消息状态(流式逐字追加 + 中断 + 自动滚动),封装成可复用 React 流式对话组件(props/回调/插槽定制)。
@@ -65,7 +65,7 @@ function label(n: TraceNode): string {
 ### 教材与章节
 
 - 官方文档(A级):Vercel AI SDK — 消息/工具调用类型:https://ai-sdk.dev/docs/introduction
-- 官方文档:LangChain.js(Agent/工具调用结构):https://js.langchain.com/docs/introduction/
+- 官方文档:LangChain.js(Agent/工具调用结构):https://js.langchain.com/docs/introduction/ (已并入 docs.langchain.com)。【认知注记】LangChain.js v1 现行头条 Agent API 为 createAgent(import { createAgent, tool } from "langchain");本周聚焦前端轨迹建模与可视化,createAgent 仅作后端编排认知,不进产物要求。出处:https://docs.langchain.com
 - 搜索词:"Agent 交互模式 规划 调用 观察 结果"、"TypeScript 可辨识联合 discriminated union"、"Agent 执行过程 可视化 前端"
 
 ### 时间分配
@@ -114,7 +114,7 @@ function label(n: TraceNode): string {
 
 ## Day79(周二,7h)· 对话组件状态管理:消息列表 / 流式追加 / 滚动
 
-有了轨迹类型,今天解决对话组件的"状态心脏":如何管理一个消息列表,在流式返回时逐字追加到当前 assistant 消息、支持中断、并自动滚动到底部。你在第10-11周已用 useChat 体验过流式,今天深入它背后的状态管理模式,自己用 useReducer 实现一遍,才能封装出真正可控的组件。产出:一个对话消息状态管理 hook。
+有了轨迹类型,今天解决对话组件的"状态心脏":如何管理一个消息列表,在流式返回时逐字追加到当前 assistant 消息、支持中断、并自动滚动到底部。你在第11周已用 useChat 体验过流式(第10周为手写对照底座),今天深入它背后的状态管理模式,自己用 useReducer 实现一遍,才能封装出真正可控的组件。产出:一个对话消息状态管理 hook。
 
 💡 前端开发者速读:对话状态 ≈ 一个消息列表 reducer——"追加新消息 / 流式增量 append / 中断 stop"就是三类 action,和你写购物车/通知列表的 reducer 同构;流式逐字追加 ≈ 按 id 定位那条消息、把 delta 拼到 content 尾部(注意 immutability,别直接改原对象);自动滚动 ≈ 你在聊天窗做的"内容变高就 scrollTop=scrollHeight,用户上滑时暂停"。
 
@@ -215,22 +215,22 @@ function reducer(state: Msg[], action: Action): Msg[] {
 
 ### 讲解
 
-结论先行:可复用的关键在"把变化点抽成 props/插槽/回调,把不变的流式逻辑封在内部"——endpoint 让调用方决定接哪个后端代理(key 在服务端注入,前端永不碰),onToolCall 让外层能接管工具可视化,renderMessage 让外层能自定义气泡外观。下面演示这套封装契约(教学用),完整组件由你在产物里盲写。
+结论先行:可复用的关键在"把变化点抽成 props/插槽/回调,把不变的流式逻辑封在内部"——endpoint 让调用方决定接哪个后端代理(key 在服务端注入,前端永不碰),onToolCall 让外层能接管工具可视化(本组件的 onToolCall 是自定义可视化钩子:监听 messages.parts 中 tool-<工具名> parts 的状态变化后触发,勿与 useChat 自带的 onToolCall 选项混淆——后者用于客户端工具执行、须显式 addToolOutput,见迁移指南 5-0),renderMessage 让外层能自定义气泡外观。下面演示这套封装契约(教学用),完整组件由你在产物里盲写。
 
 ```tsx
 // 可复用流式对话组件:把"流式收发/中断/渲染"封成受控组件,靠 props 定制
 type StreamChatProps = {
   endpoint: string;                                       // 后端代理地址(key 服务端注入)
   onToolCall?: (name: string, args: unknown) => void;     // 工具调用回调(可视化钩子)
-  renderMessage?: (m: Msg) => React.ReactNode;            // 自定义消息渲染(插槽)
+  renderMessage?: (m: UIMessage) => React.ReactNode;      // 自定义消息渲染(插槽;UIMessage 从 "ai" 导入)
 };
 
 export function StreamChat({ endpoint, onToolCall, renderMessage }: StreamChatProps) {
-  const { messages, isLoading, stop } = useChat({ api: endpoint });  // 复用第11周 SDK
+  const { messages, status, stop } = useChat({ transport: new DefaultChatTransport({ api: endpoint }) });  // 复用第11周 SDK
   return (
     <div className="stream-chat">
-      {messages.map(m => renderMessage ? renderMessage(m) : <div key={m.id}>{m.content}</div>)}
-      <button onClick={stop} disabled={!isLoading}>中断</button>
+      {messages.map(m => renderMessage ? renderMessage(m) : <div key={m.id}>{m.parts.filter(p => p.type === "text").map(p => p.text).join("")}</div>)}
+      <button onClick={stop} disabled={status !== "streaming" && status !== "submitted"}>中断</button>
     </div>
   );
 }
@@ -239,16 +239,16 @@ export function StreamChat({ endpoint, onToolCall, renderMessage }: StreamChatPr
 ### 教材与章节
 
 - 官方文档(A级):Vercel AI SDK — useChat / UI 组件:https://ai-sdk.dev/docs/introduction
-- 实操(A级):Chrome 中文 — Prompt UI / ai-elements:https://developer.chrome.google.cn/blog/prompt-ui-ai-elements-with-vercel-ai?hl=zh_cn
-- 搜索词:"React 流式对话组件 封装 可复用"、"ai-elements 组件 中文"、"React render props 插槽 自定义渲染"
+- 实操(A级):Chrome 中文 — Prompt UI / ai-elements:https://developer.chrome.google.cn/blog/prompt-ui-ai-elements-with-vercel-ai?hl=zh_cn;组件库现行锚点:shadcn/ui AI Elements https://ui.shadcn.com/docs/ai-elements (原 elements.ai-sdk.dev 已于2026年11月底弃用,组件页已下线)
+- 搜索词:"React 流式对话组件 封装 可复用"、"shadcn AI Elements 组件 中文"、"React render props 插槽 自定义渲染"
 
 ### 时间分配
 
 | 时段 | 时长 | 内容 |
 | ---- | ---- | ---- |
-| 技术学习 | 2.5h | 受控组件封装 / props-回调-插槽 / useChat 复用 精读+看 ai-elements |
+| 技术学习 | 2.5h | 受控组件封装 / props-回调-插槽 / useChat 复用 精读+看 shadcn/ui AI Elements |
 | 练习 | 2.5h | 编写 StreamChat.tsx + extra 跟练 |
-| 英语 | 0.5h | 借工具精读 ai-elements / Vercel AI SDK 英文一段 |
+| 英语 | 0.5h | 借工具精读 shadcn/ui AI Elements / Vercel AI SDK 英文一段 |
 | 输出 | 1h | GitHub commit、整理"流式对话组件封装契约"笔记 |
 | 复盘 | 0.5h | 补 index.md,自检 props 类型完整 |
 
@@ -258,7 +258,7 @@ export function StreamChat({ endpoint, onToolCall, renderMessage }: StreamChatPr
   - 封装一个受控流式对话组件:通过 props 接收 endpoint(后端代理地址)、onToolCall 回调、renderMessage 插槽
   - 复用第11周 Vercel AI SDK useChat 接入后端做流式收发;endpoint 指向后端代理,**key 在服务端注入,前端不硬编码**
   - 支持流式逐字显示消息;提供中断按钮(仅在 loading/流式进行中可点),点击能停止输出
-  - onToolCall 在发生工具调用时触发(把工具名与入参抛给外层,供后续可视化);renderMessage 允许外层自定义气泡渲染,未传时用默认渲染
+  - onToolCall 在发生工具调用时触发(实现方式:监听 messages.parts 中的 tool-<工具名> parts,state 到达 input-available 时把工具名与入参抛给外层,供后续可视化);renderMessage 允许外层自定义气泡渲染,未传时用默认渲染
   - props 与消息类型完整(复用 day78/day79 类型),无 any 滥用;组件与类型显式导出以便复用
   - 所用知识点清单:React 流式对话组件、Vercel AI SDK useChat、props/回调/插槽(render prop)、条件渲染、列表渲染 + key、中断、TS 类型完整性
 - [ ] 补记 学习产物/第12周/day80/index.md:覆盖全部学习内容
@@ -322,17 +322,29 @@ export function ToolCallCard({ call }: { call: ToolCall }) {
 }
 ```
 
+官方状态契约与本卡片三态的映射(认知对齐:三态是视图层投影,不是新契约):
+
+| 官方 tool-<工具名> part.state | 本卡片 status | 卡片文案 |
+| ---- | ---- | ---- |
+| input-streaming(入参流式中) | running | 调用中… |
+| input-available(入参就绪/执行中) | running | 调用中… |
+| output-available(结果已返回) | done | 已完成 |
+| output-error(执行失败) | error | 出错 |
+| approval-requested / approval-responded / output-denied(v6 审批三态) | 【超前·认知】可映射 running/error 或扩展"待审批"态 | 本周不要求 |
+
+出处:https://ai-sdk.dev/docs/migration-guides/migration-guide-5-0 (State Changes:partial-call→input-streaming、call→input-available、result→output-available、新增 output-error);migration-guide-6-0 原文 "AI SDK 6 adds approval-requested, approval-responded, and output-denied to the tool UI part state union."。第11周 day74 教的是契约层四态提取,本周卡片把四态投影成三态视图——视图简化合法,但面试须说得出映射。审批三态属【超前·认知】,不进本周产物硬要求(闭包合规)。
+
 ### 教材与章节
 
 - 官方文档(A级):Vercel AI SDK — tool calling / 工具结果:https://ai-sdk.dev/docs/introduction
-- 实操(A级):Chrome 中文 — ai-elements(卡片/组件):https://developer.chrome.google.cn/blog/prompt-ui-ai-elements-with-vercel-ai?hl=zh_cn
+- 实操(A级):Chrome 中文 — ai-elements(卡片/组件):https://developer.chrome.google.cn/blog/prompt-ui-ai-elements-with-vercel-ai?hl=zh_cn;组件库现行锚点:shadcn/ui AI Elements https://ui.shadcn.com/docs/ai-elements (原 elements.ai-sdk.dev 已于2026年11月底弃用,组件页已下线)
 - 搜索词:"工具调用 可视化 前端 卡片"、"Agent 工具调用 展示 入参 结果"、"React 异步状态 三态 UI"
 
 ### 时间分配
 
 | 时段 | 时长 | 内容 |
 | ---- | ---- | ---- |
-| 技术学习 | 2.5h | 工具调用可视化四要素 / 三态 UI / JSON 展示 精读+看 ai-elements |
+| 技术学习 | 2.5h | 工具调用可视化四要素 / 三态 UI / JSON 展示 精读+看 shadcn/ui AI Elements |
 | 练习 | 2.5h | 编写 ToolCallCard.tsx + extra 跟练 |
 | 英语 | 0.5h | 借工具精读 Vercel AI SDK 英文 tool calling 一段 |
 | 输出 | 1h | GitHub commit、整理"工具调用可视化"博客素材 |
@@ -352,7 +364,7 @@ export function ToolCallCard({ call }: { call: ToolCall }) {
 
 ### 既有前端能力 → AI集成新用法(对照笔记)
 
-- 既有:异步请求三态 UI(loading/success/error) → 新用法:工具调用 running/done/error 卡片
+- 既有:异步请求三态 UI(loading/success/error) → 新用法:工具调用 running/done/error 卡片(官方 parts 四态的视图层投影,映射表见讲解段)
 - 既有:devtools 看请求 payload → 新用法:卡片里格式化 JSON 展示工具入参
 - 既有:文本截断 + 展开更多 → 新用法:工具结果长文本折叠
 - 既有:原子组件复用 → 新用法:ToolCallCard 被 Agent 执行面板组合
@@ -410,14 +422,14 @@ export function AgentTracePanel({ trace }: { trace: TraceNode[] }) {
 ### 教材与章节
 
 - 官方文档(A级):Vercel AI SDK — 消息/步骤渲染:https://ai-sdk.dev/docs/introduction
-- 实操(A级):Chrome 中文 — ai-elements(布局/卡片):https://developer.chrome.google.cn/blog/prompt-ui-ai-elements-with-vercel-ai?hl=zh_cn
+- 实操(A级):Chrome 中文 — ai-elements(布局/卡片):https://developer.chrome.google.cn/blog/prompt-ui-ai-elements-with-vercel-ai?hl=zh_cn;组件库现行锚点:shadcn/ui AI Elements https://ui.shadcn.com/docs/ai-elements (原 elements.ai-sdk.dev 已于2026年11月底弃用,组件页已下线)
 - 搜索词:"Agent 执行过程 可视化 前端 时间线"、"React 步骤条 时间线 组件"、"Agent 交互模式 规划 调用 观察 结果"
 
 ### 时间分配
 
 | 时段 | 时长 | 内容 |
 | ---- | ---- | ---- |
-| 技术学习 | 2.5h | 时间线/步骤条渲染 + 按 kind 分发 精读+看 ai-elements 布局 |
+| 技术学习 | 2.5h | 时间线/步骤条渲染 + 按 kind 分发 精读+看 shadcn/ui AI Elements 布局 |
 | 练习 | 2.5h | 编写 AgentTracePanel.tsx + extra 跟练 |
 | 英语 | 0.5h | 借工具精读一段 Agent 可视化英文资料 |
 | 输出 | 1h | GitHub commit、整理"Agent 执行可视化面板"博客素材 |
@@ -478,7 +490,7 @@ export function AgentTracePanel({ trace }: { trace: TraceNode[] }) {
 ```tsx
 // 综合面板分层:输入区 + 流式对话 + Agent 轨迹时间线 + 工具卡片(整合复用)
 export function AgentChatPanel({ endpoint }: { endpoint: string }) {
-  const { isLoading, stop } = useChat({ api: endpoint });   // key 服务端注入
+  const { status, stop } = useChat({ transport: new DefaultChatTransport({ api: endpoint }) });   // key 服务端注入
   const [trace, setTrace] = useState<TraceNode[]>([]);       // Agent 执行轨迹
   const addCall = (name: string, args: unknown) =>
     setTrace(t => [...t, { kind: "tool_call", name, args: args as Record<string, unknown> }]);
@@ -486,7 +498,7 @@ export function AgentChatPanel({ endpoint }: { endpoint: string }) {
     <section className="agent-panel">
       <StreamChat endpoint={endpoint} onToolCall={addCall} />
       <AgentTracePanel trace={trace} />
-      <button onClick={stop} disabled={!isLoading}>中断</button>
+      <button onClick={stop} disabled={status !== "streaming" && status !== "submitted"}>中断</button>
     </section>
   );
 }
@@ -495,7 +507,8 @@ export function AgentChatPanel({ endpoint }: { endpoint: string }) {
 ### 教材与章节
 
 - 官方文档(A级):Vercel AI SDK — useChat / 综合示例:https://ai-sdk.dev/docs/introduction
-- 实操(A级):Chrome 中文 — Prompt UI / ai-elements:https://developer.chrome.google.cn/blog/prompt-ui-ai-elements-with-vercel-ai?hl=zh_cn
+- 【超前·认知,不作产物要求】官方多步循环护栏:streamText 的 stopWhen 默认 isStepCount(1)(官方参考原文"Default: isStepCount(1)."),即默认只跑一步、工具结果返回后即停;要让 Agent"调用→观察→再规划"多步循环,须显式 stopWhen: isStepCount(n)。AI SDK 6 把 Experimental_Agent 改名 ToolLoopAgent:system 参数改名 instructions,默认 stopWhen 从 isStepCount(1) 改为 isStepCount(20)(迁移指南 6-0 原文)。本周面板用 mock/后端推送事件即可,不要求实现 ToolLoopAgent;认知到位,面试被追问"Agent 循环怎么停"时能答。出处:https://ai-sdk.dev/docs/reference/ai-sdk-core/stream-text ;https://ai-sdk.dev/docs/migration-guides/migration-guide-6-0
+- 实操(A级):Chrome 中文 — Prompt UI / ai-elements:https://developer.chrome.google.cn/blog/prompt-ui-ai-elements-with-vercel-ai?hl=zh_cn;组件库现行锚点:shadcn/ui AI Elements https://ui.shadcn.com/docs/ai-elements (原 elements.ai-sdk.dev 已于2026年11月底弃用,组件页已下线)
 - 搜索词:"Agent 执行过程 可视化 前端"、"React 流式对话组件 封装"、"生成式UI JSON 动态渲染"(选做)
 
 ### 时间分配

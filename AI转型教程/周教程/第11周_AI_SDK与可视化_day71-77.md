@@ -27,36 +27,43 @@ Python 全基础与工程技能(语法/函数模块闭包/OOP/文件/异常/venv
 
 ## Day71(周一,7h)· Vercel AI SDK 入门:useChat
 
-今天把第10周你手写的流式对话 hook 换成成品——Vercel AI SDK 的 useChat。它把"增量拼接、消息状态、loading、发送"这些样板一次性封装好,你只需连自己的后端 route 并渲染消息列表。关键前提:前端永远不碰 key,请求打到 /api/chat,由服务端 route handler 持有密钥再转发给模型。产出:UseChatDemo.tsx,一个可流式收发的对话组件。
+今天把第10周你手写的流式对话 hook 换成成品——Vercel AI SDK 的 useChat。它把"增量拼接、消息状态、status 状态、发送"这些样板一次性封装好,你只需连自己的后端 route 并渲染消息列表。关键前提:前端永远不碰 key,请求打到 /api/chat,由服务端 route handler 持有密钥再转发给模型。产出:UseChatDemo.tsx,一个可流式收发的对话组件。
 
-💡 前端开发者速读:useChat ≈ 你手写的流式对话 hook 的成品版(messages/input/handleSubmit/isLoading 都替你管好);它内部消费的就是你第10周写过的 fetch 流/数据流,只是不用你手动 ReadableStream 拼接;前端只连 /api/chat ≈ 你熟悉的"前端调 BFF/网关",key 留服务端。
+💡 前端开发者速读:useChat ≈ 你手写的流式对话 hook 的成品版(messages/sendMessage/status/stop 都替你管好;输入态 v5 起不再托管,由你 useState 自管——正好是你受控组件的老本行);它内部消费的是第10周 fetch 流升级版的"UI Message Stream"协议流(SSE 帧里装类型化 JSON 事件,解析成 message.parts);前端只连 /api/chat ≈ 你熟悉的"前端调 BFF/网关",key 留服务端。
 
 ### 学习内容
 
 - Vercel AI SDK 是什么(前端流式对话的成品封装,省样板)
-- useChat hook 的返回:messages / input / handleInputChange / handleSubmit / isLoading
+- useChat hook 的返回:messages(UIMessage[],内容在 parts 数组) / sendMessage / status('submitted'|'streaming'|'ready'|'error') / stop / regenerate;输入态由你 useState 自管(v5 起官方移除托管 input)
 - 后端 route handler(/api/chat)承载 key,前端只连自己的后端(零硬编码)
 - 把 useChat 的消息列表按 role(user/assistant)渲染成对话 UI
 - 与第10周手写 fetch 流/SSE 的对比(SDK 封装了增量拼接与状态)
 
 ### 讲解
 
-结论先行:useChat 帮你把"发消息→流式收增量→更新消息列表→loading 态"全打包。你只要给它一个 api 地址(自己的后端 route),它返回的 messages 就是随流式实时增长的数组,直接 map 渲染即可。密钥绝不能出现在前端,而是放在 /api/chat 这个服务端 handler 里,由它代持并转发——这与你既有的 BFF 模式完全一致。
+结论先行:useChat 帮你把"发消息→流式收增量→更新消息列表→status 状态"全打包。你用 transport: new DefaultChatTransport({ api: "/api/chat" }) 配置后端地址,它返回的 messages 是随流式实时增长的 UIMessage 数组——文本在 parts 数组里,渲染时过滤 type 为 "text" 的 part 再拼接;发送用 sendMessage({ text }),输入态由你 useState 自管(v5 起不再托管)。密钥绝不能出现在前端,而是放在 /api/chat 这个服务端 handler 里,由它代持并转发——这与你既有的 BFF 模式完全一致。
 
 ```tsx
 // 教学演示:useChat 最小骨架(非产物答案)
 "use client";
-import { useChat } from "ai/react";
+import { useState } from "react";
+import { useChat } from "@ai-sdk/react";
+import { DefaultChatTransport } from "ai";
 
 export function ChatDemo() {
-  const { messages, input, handleInputChange, handleSubmit, isLoading } =
-    useChat({ api: "/api/chat" });   // key 在服务端 route handler,前端不硬编码
+  const [input, setInput] = useState("");   // v5 起输入态自管(SDK 不再托管)
+  const { messages, sendMessage, status } = useChat({
+    transport: new DefaultChatTransport({ api: "/api/chat" }),   // key 在服务端 route handler
+  });
+  const busy = status === "submitted" || status === "streaming";
   return (
     <div>
-      {messages.map((m) => <div key={m.id}>{m.role}: {m.content}</div>)}
-      <form onSubmit={handleSubmit}>
-        <input value={input} onChange={handleInputChange} />
-        <button type="submit" disabled={isLoading}>发送</button>
+      {messages.map((m) => (
+        <div key={m.id}>{m.role}: {m.parts.filter((p) => p.type === "text").map((p) => p.text).join("")}</div>
+      ))}
+      <form onSubmit={(e) => { e.preventDefault(); sendMessage({ text: input }); setInput(""); }}>
+        <input value={input} onChange={(e) => setInput(e.target.value)} />
+        <button type="submit" disabled={busy}>发送</button>
       </form>
     </div>
   );
@@ -66,7 +73,11 @@ export function ChatDemo() {
 ### 教材与章节
 
 - 官方文档(A级):Vercel AI SDK https://ai-sdk.dev/docs/introduction (useChat / UI Runtimes 章节)
-- 实操参考(A级):Chrome 中文 Prompt UI / ai-elements https://developer.chrome.google.cn/blog/prompt-ui-ai-elements-with-vercel-ai?hl=zh_cn
+- 实操参考(A级):Chrome 中文 Prompt UI / ai-elements https://developer.chrome.google.cn/blog/prompt-ui-ai-elements-with-vercel-ai?hl=zh_cn;组件库现行锚点:shadcn/ui AI Elements https://ui.shadcn.com/docs/ai-elements (原 elements.ai-sdk.dev 已于2026年11月底弃用,组件页已下线)
+⚠ 勿顺翻①:Chrome 实操文为演示方便给出"客户端直接持 key"的回退路径,与本项目"前端零 key、key 一律经服务端 route/代理注入"的红线冲突——本项目一律走服务端注入,勿照抄客户端持 key 写法。
+⚠ 勿顺翻②:文中示例 status:'idle' 与官方 useChat 状态枚举('submitted'|'streaming'|'ready'|'error')不一致,idle 应为 ready;以本项目已核验的官方口径为准(出处:https://ai-sdk.dev/docs/reference/ai-sdk-ui/use-chat )。
+- 组件库锚点(现行):shadcn/ui AI Elements https://ui.shadcn.com/docs/ai-elements (源码复制式组件,无 npm 包安装;原 elements.ai-sdk.dev 官方公告"will be deprecated at the end of November 2026",2026-12-29 实测组件页 404,不再作教材锚点)
+- 环境门槛(npm registry 实测 2026-12-29,TS ≥5.5(filter 类型谓词自动推断,.filter(p=>p.type==="text").map(p=>p.text) 需此版本)):ai@7.1.22 / @ai-sdk/react@4.0.218 / @ai-sdk/openai@4.0.145 三包 engines 均要求 node >= 22;注意"AI SDK 7"指 ai 包大版本,@ai-sdk/react 与 provider 包为独立版本号(4.x 线),勿按"7"安装
 - 中文搜索词:"Vercel AI SDK useChat 流式对话 教程"、"useChat api route handler key 服务端"(阶段4无可信中文视频,不编造 BV 号)
 
 ### 时间分配
@@ -83,7 +94,7 @@ export function ChatDemo() {
 
 - [ ] 编写 学习产物/第11周/day71/UseChatDemo.tsx:useChat 流式对话组件(≤120行)
   - 用 useChat 接入自己的后端 /api/chat,实现流式收发的对话组件
-  - 渲染消息列表(按 role 区分 user/assistant 样式)、受控输入框、发送按钮、loading 态
+  - 渲染消息列表(按 role 区分 user/assistant 样式,文本取自 parts 中 type 为 "text" 的 part)、受控输入框(useState 自管)、发送按钮(sendMessage({ text }))、status 状态(submitted/streaming 时禁用发送,error 时提示)
   - 流式增量实时显示(消息随流逐字/逐块增长)
   - 前端不硬编码 key:key 在服务端 route handler(第13周 FastAPI 或 Next API route)注入
   - 必须覆盖:空输入禁用发送、请求失败的错误提示、消息 id 作为列表 key
@@ -93,7 +104,7 @@ export function ChatDemo() {
 ### 既有前端能力 → AI集成新用法(对照笔记)
 
 - 你手写的流式对话 hook → useChat 成品版(增量拼接/状态/loading 都封装好)
-- 你熟悉的受控 input + form onSubmit → 直接映射 handleInputChange / handleSubmit
+- 你熟悉的受控 input + form onSubmit → 仍由你写:useState 管 input,onSubmit 里 sendMessage({ text: input }) 后清空(v5 起 SDK 不再托管输入)
 - 前端只连自己后端 /api/chat ≈ 你既有的"前端调 BFF/网关"模式,key 留服务端
 
 ### 跟练清单(放extra/)
@@ -115,41 +126,46 @@ export function ChatDemo() {
 
 昨天用 useChat 打通了收发,今天看清"流从哪来":服务端用 streamText 生成数据流,前端 useChat 消费它,把增量实时绑定到 UI。这一步把你第10周手写的 ReadableStream 拼接、打字机、流式 Markdown 全接上,并补齐"中断(stop)"能力。产出:StreamTextChat.tsx,前端消费服务端流式增量并逐字渲染、可中断。
 
-💡 前端开发者速读:streamText ≈ 第10周你手写 fetch 流的"服务端封装版"——它 toDataStreamResponse 出来的正是你手动消费过的那种数据流;前端 useChat 消费它 ≈ 你既有的"边收边渲染";stop() ≈ 你第10周写过的 AbortController 中断,SDK 替你封装了。
+💡 前端开发者速读:streamText ≈ 第10周你手写 fetch 流的"服务端封装版"——createUIMessageStreamResponse 出来的 Response 仍是 SSE(text/event-stream),但 data: 里不再是裸文本,而是 UI Message Stream 协议的 JSON 事件(text-start/text-delta/text-end、tool-*、finish 等);useChat 把事件解析成 messages.parts ≈ 你既有的"边收边渲染",只是多了一层结构化协议(第10周裸字节流→本周协议流→第16周业务事件流,三层递进);stop() ≈ 你第10周写过的 AbortController 中断,SDK 替你封装了。
 
 ### 学习内容
 
-- streamText(服务端流式生成)与前端如何消费其数据流(toDataStreamResponse)
+- streamText(服务端流式生成)与前端如何消费其 UI Message Stream(v7 顶层 helper:toUIMessageStream + createUIMessageStreamResponse,均从 "ai" 导入)
 - 把流式 token 增量绑定到 UI(逐字渲染,衔接第10周打字机)
-- isLoading / 流式中状态处理与中断 stop()
+- status('submitted'|'streaming'|'ready'|'error')状态处理与中断 stop()
 - 流式 Markdown 渲染衔接(第10周已学,增量渲染为富文本)
-- 整体数据流:route handler 里 streamText → 前端 useChat 消费
+- 整体数据流:createOpenAI(key/baseURL)→ route handler 里 streamText(模型用 openai.chat('模型名'))→ createUIMessageStreamResponse → 前端 useChat 消费;国产 OpenAI 兼容端点只实现 Chat Completions,必须 .chat()(默认工厂走 Responses API)
 
 ### 讲解
 
-结论先行:流式对话是"两端配合"——服务端 route 用 streamText 把模型输出以数据流返回(toDataStreamResponse),前端 useChat 自动消费这个流并把 messages 实时更新。你要做的是把增量渲染好(逐字/流式 Markdown)并提供中断(stop)。key 与模型配置只在服务端 route,前端拿到的只是数据流,天然不泄密。
+结论先行:流式对话是"两端配合"——服务端 route 先用 createOpenAI({ apiKey: process.env.XXX_API_KEY, baseURL }) 配置国产 provider(key 只在服务端环境变量;apiKey 是 provider 的参数,**不是 streamText 的参数**),再用 streamText 生成,最后用顶层 helper createUIMessageStreamResponse({ stream: toUIMessageStream({ stream: result.stream }) }) 返回(v7 现行写法,两个 helper 都从 "ai" 导入;旧实例方法 result.toUIMessageStreamResponse() 在 v7 已弃用、下个大版本移除,不再学)。两个关键细节:①前端发来的是 UIMessage[](parts 结构),服务端须 await convertToModelMessages(messages) 转成模型消息(v6 起异步);②国产 OpenAI 兼容端点只实现 Chat Completions、不实现 Responses API,模型必须用 openai.chat('模型名') 工厂创建(默认工厂 openai('模型名') 走 Responses API 会打不通)。模型名沿用本项目已核验口径:DeepSeek 用 deepseek-flash,通义千问 Function Calling 用连字符格式如 qwen4-max,不引入未核验新名。前端 useChat 自动消费 UI Message Stream 并实时更新 messages.parts,你负责把增量渲染好(逐字/流式 Markdown)并提供中断(stop)。key 与模型配置只在服务端 route,前端拿到的只是数据流,天然不泄密。
 
 ```ts
-// 教学演示:服务端 route 用 streamText,前端 useChat 消费(非产物答案)
+// 教学演示:服务端 route 现行最小骨架(非产物答案,错误兜底/工具配置由你盲写补齐)
 // app/api/chat/route.ts —— key 从服务端环境变量读,前端不接触
-import { streamText } from "ai";
+import { createOpenAI } from "@ai-sdk/openai";
+import { streamText, convertToModelMessages, toUIMessageStream, createUIMessageStreamResponse } from "ai";
+
+const openai = createOpenAI({
+  apiKey: process.env.DEEPSEEK_API_KEY,   // 环境变量,零硬编码;换厂商则换对应 key 与 baseURL
+  baseURL: /* 厂商 OpenAI 兼容端点,查官方文档自行填写(已核验锚点:api-docs.deepseek.com / 阿里云百炼) */,
+});
 
 export async function POST(req: Request) {
-  const { messages } = await req.json();
+  const { messages } = await req.json();              // 前端发来 UIMessage[](parts 结构)
   const result = streamText({
-    model: /* 服务端配置的模型(国产优先:通义千问/DeepSeek/GLM) */,
-    messages,
-    apiKey: process.env.MODEL_API_KEY,   // 仅在服务端,零硬编码到前端
+    model: openai.chat("deepseek-flash"),             // 兼容端点只支持 Chat Completions,必须 .chat()
+    messages: await convertToModelMessages(messages), // UIMessage → 模型消息,v6 起异步须 await
   });
-  return result.toDataStreamResponse();  // 以数据流返回给前端 useChat
+  return createUIMessageStreamResponse({ stream: toUIMessageStream({ stream: result.stream }) });
 }
 ```
 
 ### 教材与章节
 
-- 官方文档(A级):Vercel AI SDK https://ai-sdk.dev/docs/introduction (streamText / Data Stream 章节)
-- 实操参考(A级):Chrome 中文 https://developer.chrome.google.cn/blog/prompt-ui-ai-elements-with-vercel-ai?hl=zh_cn
-- 中文搜索词:"Vercel AI SDK streamText 教程"、"streamText toDataStreamResponse useChat"、"AI SDK 流式 Markdown 前端"(不编造 BV 号)
+- 官方文档(A级):Vercel AI SDK https://ai-sdk.dev/docs/introduction (streamText / UI Message Stream 章节);迁移指南(v4→v7 演进证据):https://ai-sdk.dev/docs/migration-guides/migration-guide-5-0 、-6-0、-7-0;OpenAI provider(createOpenAI/baseURL/.chat()):https://ai-sdk.dev/providers/ai-sdk-providers/openai
+- 实操参考(A级):Chrome 中文 https://developer.chrome.google.cn/blog/prompt-ui-ai-elements-with-vercel-ai?hl=zh_cn;组件库现行锚点:shadcn/ui AI Elements https://ui.shadcn.com/docs/ai-elements (原 elements.ai-sdk.dev 已于2026年11月底弃用,组件页已下线)
+- 中文搜索词:"Vercel AI SDK streamText 教程"、"createUIMessageStreamResponse toUIMessageStream useChat"、"AI SDK 流式 Markdown 前端"(不编造 BV 号)
 
 ### 时间分配
 
@@ -164,8 +180,8 @@ export async function POST(req: Request) {
 ### 当日产出
 
 - [ ] 编写 学习产物/第11周/day72/StreamTextChat.tsx:流式增量绑定组件(≤120行)
-  - 前端消费服务端 streamText 的数据流,把增量实时绑定到 UI 逐字渲染
-  - 支持流式中 loading、流式结束态、中断(stop)并清理状态
+  - 前端消费服务端 streamText 的 UI Message Stream,把增量实时绑定到 UI 逐字渲染(文本取自 message.parts)
+  - 支持流式中 status 状态(submitted/streaming)、结束态(ready)、错误态(error)、中断(stop)并清理状态
   - 复用第10周流式 Markdown 渲染,把增量渲染为富文本
   - key 在服务端 route,前端不硬编码
   - 必须覆盖:中断后状态清理、空流/错误流的兜底提示、TS 类型完整
@@ -186,9 +202,9 @@ export async function POST(req: Request) {
 
 | 学习内容 | 教材章节 | 当日产物 | 产物所用知识点 |
 | -------- | -------- | -------- | -------------- |
-| streamText / 数据流消费 / 流式绑定 UI / 中断 | Vercel AI SDK-streamText;Chrome 中文 | StreamTextChat.tsx | streamText/useChat、流式渲染、打字机、中断控制、流式 Markdown、TS 类型 |
+| streamText / UI Message Stream 消费 / 流式绑定 UI / 中断 | Vercel AI SDK-streamText;Chrome 中文 | StreamTextChat.tsx | streamText/useChat、流式渲染、打字机、中断控制、流式 Markdown、TS 类型 |
 
-【超前】标注集中区:ai-elements 流式 UI 组件库的深度定制属【加分·超前】,本日用基础渲染即可,不深入。
+【超前】标注集中区:AI Elements 流式 UI 组件库的深度定制属【加分·超前】,本日用基础渲染即可,不深入。组件库现行锚点:shadcn/ui AI Elements https://ui.shadcn.com/docs/ai-elements (原 elements.ai-sdk.dev 已于2026年11月底弃用,组件页已下线)。
 硬约束复查:仅用 day72 闭包知识点 ✓ TS 类型完整 ✓ key 不硬编码(服务端 route)✓ ≤120行 ✓ extra 命名正确 ✓
 
 ---
@@ -228,7 +244,7 @@ console.log(res.content);
 
 ### 教材与章节
 
-- 官方文档:LangChain.js https://js.langchain.com (Tutorials / LCEL 章节)
+- 官方文档:LangChain.js https://js.langchain.com (已并入 docs.langchain.com;Tutorials / LCEL 章节)。【认知注记】LangChain.js v1 现行头条 API 为 createAgent(import { createAgent, tool } from "langchain",官方首页示例实测 2026-12-29);本日所教 LCEL/PromptTemplate/ChatModel 用法仍官方有效、并未过时,createAgent 仅作 Agent 编排认知,不进本日产物要求。出处:https://docs.langchain.com
 - 官方文档(A级,对比):Vercel AI SDK https://ai-sdk.dev/docs/introduction
 - 中文搜索词:"LangChain.js 入门"、"LangChain.js LCEL pipe 教程"、"LangChain.js 流式 stream"(不编造 BV 号)
 
@@ -277,29 +293,34 @@ console.log(res.content);
 
 今天是本周差异化叙事的核心。模型在回答时可能"请求调用工具"(tool call):给出工具名、入参,执行后拿回结果。把这个过程渲染成可见的卡片/时间线,就是"Agent 执行可视化面板"的雏形——正是你区别于纯后端选手的前端×LLM 护城河。产出:ToolCallView.tsx,把一次或多次工具调用的工具名/入参/状态/结果渲染为 UI。
 
-💡 前端开发者速读:工具调用可视化 ≈ 把 tool call 的生命周期渲染成时间线/卡片;call→result 两个状态 ≈ 你熟悉的请求 pending/success 状态机;入参是 JSON ≈ 你用 `<pre>{JSON.stringify(args)}</pre>` 或代码块组件展示;整件事就是"列表渲染 + 卡片组件 + 状态徽章",你的老本行。
+💡 前端开发者速读:工具调用可视化 ≈ 把 tool call 的生命周期渲染成时间线/卡片;官方 parts 状态机四态:input-streaming(入参流式中)→input-available(入参就绪、执行中)→output-available(已返回)/output-error(失败)——比你熟悉的 pending/success 多"入参流式中"与"失败"两态,心智一致;入参是 JSON ≈ 你用 `<pre>{JSON.stringify(args)}</pre>` 展示;整件事就是"列表渲染 + 卡片组件 + 状态徽章",你的老本行。
 
 ### 学习内容
 
 - 什么是 tool call(模型请求调用工具:工具名 / 入参 / 结果)
-- useChat 消息里的 tool invocations / parts 结构(工具调用生命周期:call → result)
+- useChat 消息里的 tool-<工具名> parts(生命周期四态:input-streaming → input-available → output-available / output-error;v6 另有审批三态,第12周给认知映射)
 - 把 tool call 渲染成 UI 时间线/卡片(工具名、入参、状态、结果)
-- 工具调用状态(pending/call vs result)的可视化区分
+- 工具调用四态(入参流式中/调用中/已返回/失败)的可视化区分
 - 与差异化项目「Agent 执行可视化面板」的关系
 
 ### 讲解
 
-结论先行:工具调用可视化的本质是"给 tool call 定义清晰的 TS 类型,再按状态渲染"。一条 tool call 至少有工具名、入参、状态(调用中/已返回)、结果四要素;从 useChat 的消息里把这些信息提取出来,交给一个卡片/时间线组件按状态渲染即可。工具的真正执行在服务端(route),前端只负责把过程与结果可视化,不接触 key。
+结论先行:工具调用可视化的本质是"给 tool call 定义清晰的 TS 类型,再按状态渲染"。官方契约:工具调用在消息的 parts 里,type 为 "tool-<工具名>",state 字段四态(input-streaming/input-available/output-available/output-error)。你定义一个对齐官方四态的"视图模型"类型,从 parts 提取映射,交给卡片/时间线组件按状态渲染——不要自造两态契约(面试会被追问官方状态机)。工具的真正执行在服务端(route),前端只负责把过程与结果可视化,不接触 key。
 
 ```tsx
-// 教学演示:把一次 tool call 渲染成卡片(非产物答案)
-type ToolCall = { toolName: string; args: Record<string, unknown>; state: "call" | "result"; result?: string };
+// 教学演示:从 message.parts 提取 tool call 并渲染成卡片(非产物答案)
+type ToolCallState = "input-streaming" | "input-available" | "output-available" | "output-error";
+type ToolCall = { toolName: string; args: Record<string, unknown>; state: ToolCallState; result?: string };
+// 提取思路(自行盲写):遍历 message.parts,过滤 type 以 "tool-" 开头的 part,
+// 把 part.input / part.output / part.state 映射成上面的视图模型
 
 function ToolCallCard({ tc }: { tc: ToolCall }) {
+  const label = { "input-streaming": "入参流式中…", "input-available": "调用中…",
+                  "output-available": "已返回", "output-error": "失败" } as const;
   return (
     <div className="tool-card">
       <strong>🔧 {tc.toolName}</strong>
-      <span>{tc.state === "call" ? "调用中…" : "已返回"}</span>
+      <span>{label[tc.state]}</span>
       <pre>{JSON.stringify(tc.args)}</pre>
       {tc.result && <p>结果:{tc.result}</p>}
     </div>
@@ -309,15 +330,15 @@ function ToolCallCard({ tc }: { tc: ToolCall }) {
 
 ### 教材与章节
 
-- 官方文档(A级):Vercel AI SDK https://ai-sdk.dev/docs/introduction (Tool Calling / useChat tool invocations 章节)
-- 实操参考(A级):Chrome 中文 https://developer.chrome.google.cn/blog/prompt-ui-ai-elements-with-vercel-ai?hl=zh_cn
-- 中文搜索词:"AI 工具调用 可视化 前端"、"useChat tool invocations 渲染"、"Vercel AI SDK tool calling"(不编造 BV 号)
+- 官方文档(A级):Vercel AI SDK https://ai-sdk.dev/docs/introduction (Tool Calling / UI Message Stream 章节);四态演进证据:https://ai-sdk.dev/docs/migration-guides/migration-guide-5-0 (State Changes 节)
+- 实操参考(A级):Chrome 中文 https://developer.chrome.google.cn/blog/prompt-ui-ai-elements-with-vercel-ai?hl=zh_cn;组件库现行锚点:shadcn/ui AI Elements https://ui.shadcn.com/docs/ai-elements (原 elements.ai-sdk.dev 已于2026年11月底弃用,组件页已下线)
+- 中文搜索词:"AI 工具调用 可视化 前端"、"useChat message.parts tool 渲染"、"Vercel AI SDK tool calling"(不编造 BV 号)
 
 ### 时间分配
 
 | 时段 | 时长 | 内容 |
 | ---- | ---- | ---- |
-| 技术学习 | 2.5h | tool call 结构 / invocations 提取 / 状态渲染 精读文档 |
+| 技术学习 | 2.5h | tool call 结构 / parts 提取 / 状态渲染 精读文档 |
 | 练习 | 2.5h | 编写 ToolCallView.tsx + extra 跟练 |
 | 英语 | 0.5h | 借工具精读 AI SDK tool calling 英文文档 |
 | 输出 | 1h | GitHub commit + 博客"Agent 工具调用可视化"核心素材 |
@@ -326,18 +347,18 @@ function ToolCallCard({ tc }: { tc: ToolCall }) {
 ### 当日产出
 
 - [ ] 编写 学习产物/第11周/day74/ToolCallView.tsx:工具调用可视化组件(≤120行)
-  - 定义 tool call 的 TS 类型(工具名 / 入参 / 状态 / 结果)
-  - 把一次或多次工具调用渲染为 UI 时间线/卡片列表:展示工具名、入参、状态(调用中/已返回)、结果
+  - 定义 tool call 的 TS 类型(工具名 / 入参 / 状态 / 结果),状态对齐官方四态(input-streaming/input-available/output-available/output-error)
+  - 把一次或多次工具调用渲染为 UI 时间线/卡片列表:展示工具名、入参、状态(入参流式中/调用中/已返回/失败 四态)、结果
   - 从 useChat 消息里提取工具调用信息作为 props 传入组件
   - key 在服务端(工具执行在后端 route),前端不硬编码
-  - 必须覆盖:无工具调用时不渲染或占位、结果未返回时的 pending 态、入参 JSON 安全渲染
+  - 必须覆盖:无工具调用时不渲染或占位、结果未返回时的调用中态(input-available)、失败态(output-error)、入参 JSON 安全渲染
   - 所用知识点清单:工具调用可视化、TS 类型/interface、React 组件、条件渲染、列表渲染、JSON 展示、useChat 消息结构
 - [ ] 补记 学习产物/第11周/day74/index.md:覆盖全部学习内容
 
 ### 既有前端能力 → AI集成新用法(对照笔记)
 
 - 你既有的"列表渲染 + 卡片组件 + 状态徽章"能力 → 直接用于渲染 tool call 生命周期
-- tool call 的 call/result ≈ 你熟悉的请求 pending/success 状态机
+- tool call 的 input-available/output-available ≈ 你熟悉的请求 pending/success 状态机(官方另有 input-streaming 与 output-error)
 - 入参 JSON 展示 ≈ 你用 `<pre>`/代码块组件渲染调试信息的老套路
 
 ### 跟练清单(放extra/)
@@ -348,7 +369,7 @@ function ToolCallCard({ tc }: { tc: ToolCall }) {
 
 | 学习内容 | 教材章节 | 当日产物 | 产物所用知识点 |
 | -------- | -------- | -------- | -------------- |
-| tool call 结构 / invocations 提取 / 卡片时间线渲染 | Vercel AI SDK-Tool Calling;Chrome 中文 | ToolCallView.tsx | 工具调用可视化、TS 类型、React 组件、条件/列表渲染、useChat 消息结构 |
+| tool call 结构 / parts 提取 / 卡片时间线渲染 | Vercel AI SDK-Tool Calling;Chrome 中文 | ToolCallView.tsx | 工具调用可视化、TS 类型、React 组件、条件/列表渲染、useChat 消息结构 |
 
 【超前】标注集中区:生成式UI(把 tool 返回的 JSON 动态渲染成表单/图表)属第12周【超前·加分】,本日只做固定卡片/时间线渲染,不实现动态渲染。
 硬约束复查:仅用 day74 闭包知识点 ✓ TS 类型完整 ✓ key 不硬编码(工具执行在服务端)✓ ≤120行 ✓ extra 命名正确 ✓
@@ -396,7 +417,7 @@ function MessageList({ msgs }: { msgs: Msg[] }) {
 ### 教材与章节
 
 - 官方文档(A级):Vercel AI SDK https://ai-sdk.dev/docs/introduction (消息结构 / 状态章节)
-- 实操参考(A级):Chrome 中文 https://developer.chrome.google.cn/blog/prompt-ui-ai-elements-with-vercel-ai?hl=zh_cn
+- 实操参考(A级):Chrome 中文 https://developer.chrome.google.cn/blog/prompt-ui-ai-elements-with-vercel-ai?hl=zh_cn;组件库现行锚点:shadcn/ui AI Elements https://ui.shadcn.com/docs/ai-elements (原 elements.ai-sdk.dev 已于2026年11月底弃用,组件页已下线)
 - 中文搜索词:"React 对话 消息组件 状态管理"、"useChat 多会话 历史"、"生成式UI LLM JSON 动态渲染"(认知,不编造 BV 号)
 
 ### 时间分配
@@ -462,18 +483,24 @@ function MessageList({ msgs }: { msgs: Msg[] }) {
 ```tsx
 // 教学演示:综合流式对话 + 工具可视化的组件骨架(非产物答案)
 "use client";
-import { useChat } from "ai/react";
+import { useState } from "react";
+import { useChat } from "@ai-sdk/react";
+import { DefaultChatTransport } from "ai";
 
 export function StreamToolChat() {
-  const { messages, input, handleInputChange, handleSubmit, isLoading, stop } =
-    useChat({ api: "/api/chat" });          // key/工具执行都在服务端
-  const tools = extractToolCalls(messages);  // 从消息里汇总工具调用(自行实现)
+  const [input, setInput] = useState("");
+  const { messages, sendMessage, status, stop } = useChat({
+    transport: new DefaultChatTransport({ api: "/api/chat" }),   // key/工具执行都在服务端
+  });
+  const tools = extractToolCalls(messages);  // 从 message.parts 汇总 tool-* parts(自行实现)
+  const busy = status === "submitted" || status === "streaming";
   return (
     <div>
-      <MessageList msgs={messages} />
+      <MessageList msgs={messages} />{/* MessageList 需适配 UIMessage.parts,或在容器层做视图模型映射(盲写) */}
       <ToolTimeline tools={tools} />
-      <Composer value={input} onChange={handleInputChange} onSubmit={handleSubmit} />
-      {isLoading && <button onClick={stop}>停止</button>}
+      <Composer value={input} onChange={setInput}
+        onSubmit={() => { sendMessage({ text: input }); setInput(""); }} />
+      {busy && <button onClick={stop}>停止</button>}
     </div>
   );
 }
@@ -483,7 +510,7 @@ export function StreamToolChat() {
 
 - 官方文档(A级):Vercel AI SDK https://ai-sdk.dev/docs/introduction (综合 / Tool Calling 章节)
 - 官方文档:LangChain.js https://js.langchain.com (可选链式调用)
-- 实操参考(A级):Chrome 中文 https://developer.chrome.google.cn/blog/prompt-ui-ai-elements-with-vercel-ai?hl=zh_cn
+- 实操参考(A级):Chrome 中文 https://developer.chrome.google.cn/blog/prompt-ui-ai-elements-with-vercel-ai?hl=zh_cn;组件库现行锚点:shadcn/ui AI Elements https://ui.shadcn.com/docs/ai-elements (原 elements.ai-sdk.dev 已于2026年11月底弃用,组件页已下线)
 - 中文搜索词:"Vercel AI SDK 流式对话 工具调用 综合"、"AI 对话应用 前端 集成"(不编造 BV 号)
 
 ### 时间分配
@@ -576,9 +603,9 @@ export function StreamToolChat() {
 
 第11周(本周新增):
 
-- Vercel AI SDK:useChat(messages/input/handleInputChange/handleSubmit/isLoading/stop)、useCompletion(认知)、streamText(服务端流式生成)、toDataStreamResponse、后端 route handler 承载 key(前端零硬编码)。
+- Vercel AI SDK(现行 ai@7 线):useChat(messages(UIMessage[].parts)/sendMessage/status/stop/regenerate,输入态 useState 自管)、DefaultChatTransport({ api })、useCompletion(认知)、streamText(服务端流式生成)、convertToModelMessages(v6 起异步)、toUIMessageStream + createUIMessageStreamResponse(v7 顶层 helper)、createOpenAI({ apiKey, baseURL }) + openai.chat('模型名') 接国产兼容端点、后端 route handler 承载 key(前端零硬编码)。
 - LangChain.js:ChatModel 封装、PromptTemplate、LCEL/pipe 链、.invoke/.stream(for await 消费)、与 Python 版 LangChain 概念对应、国产模型优先。
-- 工具调用可视化:tool call 结构(工具名/入参/状态/结果)、从 useChat 消息提取 tool invocations、渲染为卡片/时间线、pending(call)与 result 状态区分。
+- 工具调用可视化:tool call 结构(工具名/入参/状态/结果)、从 useChat 消息的 parts 提取 tool-<工具名> parts、渲染为卡片/时间线、官方四态区分(input-streaming/input-available/output-available/output-error)。
 - (会话状态管理为既有 React 能力的应用,非新语言点。)
 - 【超前】识别项(不要求掌握):Agent 交互模式(规划/调用/观察/结果,第12周)、React 流式对话组件库级(第12周)、生成式UI(JSON→动态渲染,第12周【超前·加分】)。
 

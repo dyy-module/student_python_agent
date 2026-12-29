@@ -10,7 +10,7 @@
 
 - 主题:让大模型从"只会说"升级为"会做事"——用 ReAct 循环规划、注册并调用工具、加多轮记忆,并用 LangGraph 把流程编排成状态图;同时建立对 MCP 协议的认知。
 - 为什么对拿 offer 有用:Agent 是当前最热门、招聘需求同比 +244% 的方向(智联 2026 报告),是"用模型"而非"造模型"岗位的核心能力;Tool 调用直接复用你第06周已学的 Function Calling,是它的进阶;LangGraph 已成为多智能体/复杂工作流编排的主流框架,是 JD 高频加分项;MCP 是新兴的"模型接工具"标准化协议,能讲清它是什么、解决什么问题就是面试认知加分;本周产物直接支撑差异化项目「Agent 执行可视化面板(规划→调用→观察→结果)」与旗舰项目1「商品知识库导购问答」上线。
-- 教材使用策略:主教材/视频 尚硅谷 LangChain 从入门到实战(Agent 章节,A级)+ LangGraph 官方中文文档 + MCP 官方文档;大模型工具调用复习用阿里云百炼/DeepSeek/智谱官方文档(A级);Prompt 与 RAG 综合回顾用 Datawhale。英文文档借翻译工具精读(计入每日英语 0.5h),LangGraph/MCP 部分优先看官方 overview 建立骨架再抠细节。
+- 教材使用策略:主教材/视频 尚硅谷 LangChain 新课(120集版,基于1.x,尚硅谷官方号,2026-12-29 B站接口逐P核验)https://www.bilibili.com/video/BV1rv7A6oEeP (集号?p=N)精确切片——Agent P51-63(其中P57-60结构化输出仅认知)(day57)、Tool P33-40(day58)、Memory P25-28/P86-88/P94-95(day59);LangGraph 用独立课 尚硅谷LangGraph(132集版,2026-07-15发布)https://www.bilibili.com/video/BV1z3NY66EY1 day60 只看 P8-13/P28-29/P32-33 + LangGraph 官方文档 https://docs.langchain.com/oss/python/langgraph/overview 与 /oss/python/langgraph/graph-api + MCP 官方文档;大模型工具调用复习用阿里云百炼/DeepSeek/智谱官方文档(A级);Prompt 与 RAG 综合回顾用 Datawhale。旧课(100集版)https://www.bilibili.com/video/BV1ZppNzHEY4 仅 P60-64 Tool 段可作写法对照选看,P41-44 旧Chain/P47-59 旧Memory/P65-77 AgentExecutor 为过时API勿看(atguigu官网346仅作目录速查)。⚠本周产物全部手写纯Python(ReAct循环/TOOL_SCHEMA注册表/class BufferMemory),视频只作概念对照,不要求产物改用 create_agent/checkpointer/middleware;1.x 新式仅作认知级注记选看(可选、不作验收硬项)。课程环境为 conda/Jupyter,一律以本项目 venv 为准不照抄;新课版本号只写 1.x。英文文档借翻译工具精读(计入每日英语 0.5h),LangGraph/MCP 部分优先看官方 overview 建立骨架再抠细节。
 - 本周结束时应能做到:
   1. 独立搭建最小 ReAct Agent:实现"规划→调用工具→观察→再规划"循环,带最大步数护栏,并打印可读执行轨迹。
   2. 定义多个带 schema 的本地工具并注册,让 Agent 根据问题自主选择工具;为 Agent 加入多轮对话记忆(buffer+窗口上限)。
@@ -60,9 +60,11 @@ def react_loop(question, tools, max_steps=5):
 
 ### 教材与章节
 
-- 主教材/视频:尚硅谷 LangChain 从入门到实战(Agent 章节,A级):https://www.atguigu.com/video/346/
+- 主教材/视频:尚硅谷 LangChain 新课(120集版,1.x)Agent 段 P51-55(概述/模型两种传入/invoke/绑定工具/流程常见问题)https://www.bilibili.com/video/BV1rv7A6oEeP?p=51 、P61-63(错误处理/流式输出策略/多功能助手实战)https://www.bilibili.com/video/BV1rv7A6oEeP?p=61 (2026-12-29 B站接口逐P核验);P56(name/system_prompt)可选选看,P57-60(结构化输出4策略/ToolStrategy)仅认知选看、不作验收硬项,本周产物不要求结构化输出。⚠本日产物手写 ReAct 循环,视频只作概念对照,不要求改用 create_agent;旧课 P65-77(AgentExecutor 传统ReAct)为过时写法勿看。
+- 1.x 认知注记(选看,可选、不作验收硬项,不要求产物改用):create_agent 是 LangChain 1.0+ 的标准 Agent 入口 https://docs.langchain.com/oss/python/releases/langchain-v1 ,旧→新迁移对照 https://docs.langchain.com/oss/python/migrate/langchain-v1 ;面试表达口径:"手写循环理解原理,工程实现用 create_agent"。
+- ⚠ 勿顺翻:新课 P64-85(Agent中间件/hooks)仅认知选看、非本日内容;P57-60(结构化输出策略)仅认知;P86 起记忆段属 day59;P89-92(腾讯云+PostgreSQL持久化)依赖未学前置勿看;旧课 P41-44 旧Chain/P47-59 旧Memory 过时勿看——欲试仅标【超前】认知片段,不进产物
 - 工具调用复习(A级):阿里云百炼 通义千问 Function Calling:https://help.aliyun.com/zh/model-studio/qwen-function-calling
-- 搜索词:"Agent ReAct 原理"、"ReAct 思考 行动 观察 循环 中文"、"LangChain Agent 入门 教程"
+- 搜索词:"Agent ReAct 原理"、"ReAct 思考 行动 观察 循环 中文"、"LangChain create_agent 教程 中文"(认知级)
 
 ### 时间分配
 
@@ -100,7 +102,7 @@ def react_loop(question, tools, max_steps=5):
 
 | 学习内容 | 教材章节 | 当日产物 | 产物所用知识点 |
 | -------- | -------- | -------- | -------------- |
-| ReAct 循环/Agent 与 FC 区别/护栏/轨迹 | 尚硅谷-Agent;百炼-Function Calling | react_agent.py | Agent(ReAct)、Tool 调用、函数、for/while、if、dict、print、环境变量读 key |
+| ReAct 循环/Agent 与 FC 区别/护栏/轨迹 | 尚硅谷新课-Agent(P51-55/61-63);百炼-Function Calling | react_agent.py | Agent(ReAct)、Tool 调用、函数、for/while、if、dict、print、环境变量读 key |
 
 【超前】标注集中区:多智能体协作、Agent 之间消息传递属【超前】,本周不深入,仅需知道"单 Agent 循环"是基础。
 硬约束复查:仅用 day57 闭包知识点 ✓ 第三方库合规(langchain 可选,须 venv+requirements.txt)✓ key 零硬编码 ✓ ≤120 行 ✓ extra/ 命名正确 ✓
@@ -145,9 +147,12 @@ REGISTRY = {"get_weather": get_weather}   # 名称→函数,供 Agent 按名调�
 
 ### 教材与章节
 
-- 主教材/视频:尚硅谷 LangChain(Agent/Tool 章节,A级):https://www.atguigu.com/video/346/
+- 主教材/视频:尚硅谷 LangChain 新课(120集版,1.x)Tool 段 P33-40 https://www.bilibili.com/video/BV1rv7A6oEeP?p=33 (P34 不用@tool直接传函数/P35-36 description、name、args_schema/P37-38 多工具案例/P39 tool_choice/P40 总结;2026-12-29 B站接口逐P核验)。⚠本日产物手写 TOOL_SCHEMA+注册表,视频只作概念对照,不要求改用 @tool/bind_tools。
+- 官方对照(认知):tools 页(@tool 与 args_schema)https://docs.langchain.com/oss/python/langchain/tools ;models 页(bind_tools 与 tool_choice)https://docs.langchain.com/oss/python/langchain/models (选看,可选、不作验收硬项)
+- 写法对照(选看):尚硅谷旧课(100集版,0.1时代)Tool 段 P60-64 https://www.bilibili.com/video/BV1ZppNzHEY4?p=60 (P61 @tool、P62 StructuredTool.from_function;import 以本教程 langchain_core 口径为准勿照抄)
+- ⚠ 勿顺翻:新课 P41-50(结构化输出)仅认知选看,不要求产物改用 with_structured_output;P51-63(其中P57-60结构化输出仅认知) Agent 段属 day57(本日只复习);旧课 P65-77(AgentExecutor)过时勿看——欲试仅标【超前】认知片段,不进产物
 - 工具/参数 schema(A级):阿里云百炼 Function Calling:https://help.aliyun.com/zh/model-studio/qwen-function-calling ;DeepSeek API 文档(function calling/tool 定义):https://api-docs.deepseek.com/zh-cn/
-- 搜索词:"LangChain Tool 自定义工具 教程"、"大模型 工具 参数 schema 中文"
+- 搜索词:"LangChain @tool args_schema 中文"、"大模型 工具 参数 schema 中文"
 
 ### 时间分配
 
@@ -186,7 +191,7 @@ REGISTRY = {"get_weather": get_weather}   # 名称→函数,供 Agent 按名调�
 
 | 学习内容 | 教材章节 | 当日产物 | 产物所用知识点 |
 | -------- | -------- | -------- | -------------- |
-| Tool schema/注册表/自主选择/参数校验 | 尚硅谷-Tool;百炼/DeepSeek-Function Calling | multi_tool_agent.py | Tool schema、注册表 dict、函数、if/elif、typing、异常、print、f-string |
+| Tool schema/注册表/自主选择/参数校验 | 尚硅谷新课-Tool(P33-40);百炼/DeepSeek-Function Calling | multi_tool_agent.py | Tool schema、注册表 dict、函数、if/elif、typing、异常、print、f-string |
 
 【超前】标注集中区:工具的并行调用、工具嵌套调用(一个工具内部再调另一个 Agent)属【超前】,本周仅做"单轮选一个工具"的顺序调用。
 硬约束复查:仅用 day58 闭包知识点 ✓ 第三方库合规 ✓ key 零硬编码 ✓ ≤120 行 ✓ extra/ 命名正确 ✓
@@ -227,9 +232,11 @@ class BufferMemory:
 
 ### 教材与章节
 
-- 主教材/视频:尚硅谷 LangChain(Memory/多轮对话章节,A级):https://www.atguigu.com/video/346/
+- 主教材/视频:尚硅谷 LangChain 新课(120集版,1.x)Memory 相关切片 P25-28(消息对象/对话历史/多轮案例)https://www.bilibili.com/video/BV1rv7A6oEeP?p=25 、P86-88(记忆概念/内存持久化器/内存原理)https://www.bilibili.com/video/BV1rv7A6oEeP?p=86 、P94-95(消息裁剪/删除摘要)https://www.bilibili.com/video/BV1rv7A6oEeP?p=94 (2026-12-29 B站接口逐P核验)。⚠本日产物手写 class BufferMemory(buffer+窗口),视频只作概念对照,不要求改用 trim_messages/checkpointer;P94-95 可看概念,API 不进产物;旧课 P47-59(ConversationBufferMemory 等旧Memory类)过时勿看,仅对应手写 buffer 概念。
+- 1.x 认知注记(选看,可选、不作验收硬项,不要求产物改用):现行短期记忆=checkpointer=InMemorySaver()+thread_id https://docs.langchain.com/oss/python/langchain/short-term-memory ;消息裁剪 trim_messages(langchain_core.messages.utils);middleware(如 SummarizationMiddleware https://docs.langchain.com/oss/python/langchain/middleware )取代旧 hooks/记忆类;ConversationBufferMemory 属 langchain-classic 旧包。面试表达:"手写 buffer+窗口理解原理,工程实现用 checkpointer+thread_id"。
+- ⚠ 勿顺翻:新课 P89-93(腾讯云+PostgreSQL持久化与对比)依赖未学前置勿看;P96-101(长期记忆 Store,P100 PostgresStore)——向量长期记忆属本周【超前】勿看——欲试仅标【超前】认知片段,不进产物
 - 多轮上下文复习(A级):智谱 GLM 文档:https://docs.bigmodel.cn/cn/guide/develop/http/introduction
-- 搜索词:"LangChain Memory 对话记忆 教程"、"ConversationBufferMemory 窗口 中文"、"大模型 多轮上下文 管理"
+- 搜索词:"LangChain 1.x 短期记忆 checkpointer 中文"、"trim_messages 消息裁剪 中文"、"大模型 多轮上下文 管理"(不要搜 ConversationBufferMemory 等旧API词,避免命中过时教程;不引入 LangMem 等未学库)
 
 ### 时间分配
 
@@ -267,7 +274,7 @@ class BufferMemory:
 
 | 学习内容 | 教材章节 | 当日产物 | 产物所用知识点 |
 | -------- | -------- | -------- | -------------- |
-| buffer/窗口上限/实体记忆/记忆与循环协同 | 尚硅谷-Memory;智谱-多轮上下文 | agent_memory.py | Memory、class、list/dict、切片、多轮上下文、for/if、print |
+| buffer/窗口上限/实体记忆/记忆与循环协同 | 尚硅谷新课-Memory(P25-28/86-88/94-95);智谱-多轮上下文 | agent_memory.py | Memory、class、list/dict、切片、多轮上下文、for/if、print |
 
 【超前】标注集中区:向量长期记忆(把历史 embedding 存向量库再检索)、跨会话持久化记忆属【超前】,本周仅做进程内的 buffer+窗口记忆。
 硬约束复查:仅用 day59 闭包知识点 ✓ 第三方库合规 ✓ key 零硬编码 ✓ ≤120 行 ✓ extra/ 命名正确 ✓
@@ -317,9 +324,11 @@ app = g.compile()                  # 编译成可运行对象
 
 ### 教材与章节
 
-- 官方文档(主):LangGraph 中文 overview:https://docs.langchain.org.cn/oss/python/langgraph/overview
-- 视频(A级):尚硅谷 LangChain(LangGraph/编排章节):https://www.atguigu.com/video/346/
+- 官方文档(主):LangGraph overview https://docs.langchain.com/oss/python/langgraph/overview ;Graph API(StateGraph/TypedDict/add_conditional_edges/compile/recursion_limit)https://docs.langchain.com/oss/python/langgraph/graph-api (2026-12-29核验;原 docs.langchain.org.cn 为社区镜像非官方域,统一切换为 docs.langchain.com)
+- 认知注记(可选、不作验收硬项):set_entry_point 未弃用,源码即 return self.add_edge(START, key),与 add_edge(START, "retrieve") 等价,本日讲解与产物写法无需改动;recursion_limit 自 langgraph 1.1.4 起默认 10007(graph-api 页口径)。
+- 视频(A级):尚硅谷 LangGraph 独立课(132集版,尚硅谷官方号,2026-07-15发布,2026-12-29 B站接口逐P核验)https://www.bilibili.com/video/BV1z3NY66EY1 — 本日只看 P8-13(定位区别/三要素/图运行/API风格/基础流程/可视化)https://www.bilibili.com/video/BV1z3NY66EY1?p=8 、P28-29/P32-33(边/add_sequence/条件分支/path_map)https://www.bilibili.com/video/BV1z3NY66EY1?p=28 ;P40-44(agent循环结构/工具调用/静态与动态循环/限制步数)仅作可选对照(可选、不作验收硬项——循环护栏已 day57 手写,非本日首教点)。⚠课程 P2-7 环境搭建为 miniConda/Jupyter,以本项目 venv 为准不照抄。原"尚硅谷 LangChain(LangGraph/编排章节)"锚为误挂:旧课100集无 LangGraph 章节(2026-12-29 B站接口逐P核验),已删除。
 - 搜索词:"LangGraph 状态图 入门 教程"、"LangGraph StateGraph 节点 边 条件路由"、"LangGraph 条件边 中文"
+- ⚠ 勿顺翻(LangGraph课132集版完整边界,本日只看 P8-13/P28-29/P32-33):P14-27(状态多实现/reducer/并行/AgentState,超出本日 TypedDict 单一状态深度)、P30-31(并行分支)、P34-39(映射多节点/延时/动态分支/command/扇入)、P45-55(退出总结/重试/超时/错误/缓存/全图配置)、P56-83(持久化;其中 P59-60 内存持久化无前置障碍,可作认知选看(可选、不作验收硬项);P61-64 PostgreSQL 安装与SQL未学勿看)、P84-97(中断/human-in-the-loop,【超前】)、P98-100(部署/LangSmith)、P101-106(ToolNode/ToolRuntime)、P107-113(流式执行)、P114-127(子图,【超前】)、P128-132(图设计模式)——全部勿顺翻,欲试仅标【超前】认知片段,不进产物
 
 ### 时间分配
 
@@ -359,9 +368,9 @@ app = g.compile()                  # 编译成可运行对象
 
 | 学习内容 | 教材章节 | 当日产物 | 产物所用知识点 |
 | -------- | -------- | -------- | -------------- |
-| StateGraph/State/Node/Edge/条件路由/compile | LangGraph 官方 overview;尚硅谷-编排 | langgraph_flow.py | LangGraph 入门、TypedDict、langgraph 库、函数、if、dict、print、requirements.txt |
+| StateGraph/State/Node/Edge/条件路由/compile | LangGraph 官方 overview/graph-api;尚硅谷LangGraph课(P8-13/28-29/32-33) | langgraph_flow.py | LangGraph 入门、TypedDict、langgraph 库、函数、if、dict、print、requirements.txt |
 
-【超前】标注集中区:子图(subgraph)、并行分支、多智能体图、人工审核中断(interrupt/human-in-the-loop)属【超前】,本周仅入门"单张图 + 顺序边 + 一个条件路由"。
+【超前】标注集中区:子图(subgraph)、并行分支、多智能体图、人工审核中断(interrupt/human-in-the-loop)属【超前】,本周仅入门"单张图 + 顺序边 + 一个条件路由"。LangGraph课视频边界:P14-27(状态多实现/reducer/AgentState)、P30-31(并行)、P56 起(持久化)均勿顺翻,本日状态仅 TypedDict 单一实现(见教材段勿顺翻行)。
 硬约束复查:仅用 day60 闭包知识点 ✓ 第三方库合规(langgraph 在 venv 内、写 requirements.txt)✓ key 零硬编码 ✓ ≤120 行 ✓ extra/ 命名正确 ✓
 
 ---
@@ -402,8 +411,8 @@ class MiniAgent:
 
 ### 教材与章节
 
-- 主教材/视频:尚硅谷 LangChain(Agent + RAG 综合案例,A级):https://www.atguigu.com/video/346/
-- RAG/图编排复习:LangGraph 官方 overview:https://docs.langchain.org.cn/oss/python/langgraph/overview ;Datawhale LLM 入门教程:https://datawhalechina.github.io/llm-cookbook/
+- 主教材/视频:尚硅谷 LangChain 新课(120集版,1.x)客服知识库项目 P117-120 https://www.bilibili.com/video/BV1rv7A6oEeP?p=117 (2026-12-29 B站接口逐P核验)——⚠只看"工具层/记忆层/编排层+检索"的分层组织思路:该项目用 Milvus+Agent检索函数,其 P113 docker/P114-116 Milvus 环境集依赖未学前置(docker第13周才首教),勿看勿照抄环境与向量库;本周产物仍为 Chroma+手写ReAct。可选对照:旧课(100集版)99 集综合案例 https://www.bilibili.com/video/BV1ZppNzHEY4?p=99 (若涉及旧Memory/Agent写法勿照抄;可选、不作验收硬项)。
+- RAG/图编排复习:LangGraph 官方 overview:https://docs.langchain.com/oss/python/langgraph/overview (原 org.cn 为社区镜像,已切换官方域) ;Datawhale LLM 入门教程:https://datawhalechina.github.io/llm-cookbook/
 - 搜索词:"Agent RAG 引用标注 综合 案例"、"LangChain Agent 工具 记忆 项目"
 
 ### 时间分配
@@ -443,7 +452,7 @@ class MiniAgent:
 
 | 学习内容 | 教材章节 | 当日产物 | 产物所用知识点 |
 | -------- | -------- | -------- | -------------- |
-| Agent+Tool+Memory+RAG 引用 综合应用 | 尚硅谷-Agent/RAG 综合;LangGraph 官方;Datawhale | mini_agent_project.py | Agent(ReAct)、Tool、Memory、RAG、引用标注、class、异常、循环护栏、print |
+| Agent+Tool+Memory+RAG 引用 综合应用 | 尚硅谷新课-客服知识库项目(P117-120,思路对照);LangGraph官方;Datawhale | mini_agent_project.py | Agent(ReAct)、Tool、Memory、RAG、引用标注、class、异常、循环护栏、print |
 
 【超前】标注集中区:本日无全新超前内容(综合复用已学);若引入人工审核流/多 Agent 协作属【超前】,仅识别不要求实现。
 硬约束复查:仅用 day61 闭包知识点 ✓ 第三方库合规(venv+requirements.txt)✓ key 零硬编码 ✓ 项目日 ≤150 行 ✓ extra/ 命名正确 ✓

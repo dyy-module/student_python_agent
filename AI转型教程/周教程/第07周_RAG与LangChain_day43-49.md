@@ -12,7 +12,8 @@
 
 - 主题:用 LangChain/LCEL 组织大模型调用链,跑通"文档加载→切分→向量化→检索→生成"的 RAG 全链路,并用 Dify/Coze 低代码平台快速产出一个可对外展示的知识库问答作品。
 - 为什么对拿 offer 有用:RAG 是 AI 应用岗招聘中最高频的能力项(JD 硬门槛),直接对应作品集旗舰项目1"商品知识库导购问答";LangChain 是把 Chain/Agent/Tool 组织起来的通用框架(第09周 Agent、第13周服务化都建立在它之上);向量数据库(Milvus/Chroma/Faiss)几乎是所有 RAG/知识库 JD 的必写关键词。本周产出的最小 RAG 闭环,就是项目1 的技术雏形。
-- 教材使用策略:主教材 尚硅谷 LangChain 从入门到实战(A级,含 RAG 综合案例)(50%)+ LangChain/Chroma 官方文档速查(30%)+ Datawhale LLM 入门教程补概念(20%)。凡涉及大模型调用,一律用国产模型(通义千问/DeepSeek/GLM)且 api_key 从环境变量读取。低代码部分以 Dify/Coze 官方文档 + 动手为主。
+- 教材使用策略:主教材 尚硅谷 LangChain 从入门到实战(A级,含 RAG 综合案例)(50%)+ LangChain/Chroma 官方文档速查(30%)+ Datawhale LLM 入门教程补概念(20%)。凡涉及大模型调用,一律用国产模型(通义千问/DeepSeek/GLM)且 api_key 从环境变量读取。低代码部分以 Dify/Coze 官方文档 + 动手为主。主教材B站直链(旧课100集版,尚硅谷官方号,2026-12-29 B站接口逐P核验):https://www.bilibili.com/video/BV1ZppNzHEY4 (集号入口?p=N,如?p=36;atguigu官网 https://www.atguigu.com/video/346/ 仅作目录速查)。
+- ⚠ 主教材版本警示(2026-12-29核验):该课录制于2025-09,属 LangChain 0.1 时代。本周只看 P1-4、P10-38(模型调用/提示词模板/输出解析器与管道)与 P80-99(加载/切分/嵌入/向量库/检索器/RAG综合案例)——概念与流程仍现行,但 import 路径一律以本教程 langchain_core/langchain_text_splitters/原生chromadb 写法为准,勿照抄视频旧import;P41-44(旧Chain:LLMChain/SequentialChain)、P47-59(旧Memory)、P65-77(AgentExecutor)为过时API勿看(第09周已改指新课1.x);P45-46(create_sql_query_chain/create_stuff_documents_chain)为新型Chain,不属旧API段。新课 尚硅谷LangChain(120集版,基于1.x)https://www.bilibili.com/video/BV1rv7A6oEeP 仅作可选1.x对照选看(可选、不作验收硬项;⚠其 P113 docker/P114-116 Milvus 环境集依赖未学前置,勿看)。
 - 本周结束时应能做到:
   1. 用 LangChain 封装国产大模型,用 ChatPromptTemplate + 输出解析器,借 LCEL 的 `|` 管道把"提示→模型→解析"串成一条可 invoke 的链。
   2. 用文本加载器读入本地文档,用 text splitter 按 chunk_size/overlap 切分成片段。
@@ -61,11 +62,11 @@ print(chain.invoke({"topic": "向量数据库"}))  # 一次调用走完 填模�
 
 ### 教材与章节
 
-- 主教材:尚硅谷 LangChain 从入门到实战(A级)— 01-04 集(是什么/为什么/整体架构)、12-14 集(环境变量与各平台调用)、20-26 集(PromptTemplate/ChatPromptTemplate)、34 集(StrOutputParser)、36 集(管道符 Chain):https://www.atguigu.com/video/346/
+- 主教材:尚硅谷 LangChain 从入门到实战(A级,旧课100集版)— 01-04 集(是什么/为什么/整体架构)、12-14 集(环境变量与各平台调用)、20-26 集(PromptTemplate/ChatPromptTemplate)、34 集(StrOutputParser)、36 集(管道符 Chain):https://www.bilibili.com/video/BV1ZppNzHEY4 (集号?p=N,如?p=36;2026-12-29 B站接口逐P核验;atguigu官网 https://www.atguigu.com/video/346/ 仅作目录速查)
 - 模型封装(国产模型接 LangChain,三选一):DeepSeek 用 langchain-deepseek 的 ChatDeepSeek https://docs.langchain.com/oss/python/integrations/chat/deepseek.md (⚠ 该页示例模型名仍是已停用的旧名 deepseek-chat,一律以本项目已核验的 deepseek-flash 为准;API 文档以 https://api-docs.deepseek.com/zh-cn/ 为准);通义千问用 langchain-qwq 的 ChatQwen https://docs.langchain.com/oss/python/integrations/chat/qwen.md (环境变量 DASHSCOPE_API_KEY);智谱 GLM 看官方「LangChain 集成」页 https://docs.bigmodel.cn/cn/guide/develop/langchain/introduction (ChatOpenAI + openai_api_base + os.getenv("ZAI_API_KEY");该页示例 import 写成旧路径 langchain.prompts、还带 ConversationBufferMemory,一律以本教程的 langchain_core 写法为准)
 - 官方文档速查:模型初始化 https://docs.langchain.com/oss/python/langchain/models.md ;Prompt Template / Output Parser 在 Agent 化后的官方站未检出独立 Python 教程页(2026-12-24 站内检索实测),这部分以主教材 20-36 集 + 下条 Datawhale C3/2 为准;检索词"LCEL 管道 教程 中文"、"ChatPromptTemplate 用法"。
 - 概念补充:Datawhale LLM 入门教程(A级)— C3/2 模型、提示和解析器 https://datawhalechina.github.io/llm-cookbook/C3/2.%20模型、提示和解析器%20Models,%20Prompts%20and%20Output%20Parsers.md (真讲 ChatPromptTemplate.from_template 与输出解析器;示例为旧版 LangChain/OpenAI 写法,代码别照抄)
-- ⚠ 勿顺翻:主教材 47-77 集(Memory/Agent/Tool)属第09周;智谱「LangChain 集成」页的「高级功能(智能代理/自定义工具)」「对话记忆管理」与官方站 agents/tools/middleware 均属第09周;想试请放 day43/beyond/
+- ⚠ 勿顺翻:主教材 47-77 集(Memory/Agent/Tool)属第09周(其中 47-59 旧Memory/65-77 AgentExecutor 过时勿看,第09周改指新课1.x);智谱「LangChain 集成」页的「高级功能(智能代理/自定义工具)」「对话记忆管理」与官方站 agents/tools/middleware 均属第09周;想试请放 day43/beyond/
 
 ### 时间分配
 
@@ -144,10 +145,10 @@ for i, c in enumerate(chunks):
 
 ### 教材与章节
 
-- 主教材:尚硅谷 LangChain 从入门到实战(A级)— 80-83 集(各类文档加载器)、84-90 集(为什么切分与各类 TextSplitter,含 RecursiveCharacterTextSplitter):https://www.atguigu.com/video/346/
+- 主教材:尚硅谷 LangChain 从入门到实战(A级,旧课100集版)— 80-83 集(各类文档加载器)、84-87 集(为什么切分与 RecursiveCharacterTextSplitter,87 集为重点):https://www.bilibili.com/video/BV1ZppNzHEY4?p=87 (集号?p=N;2026-12-29 B站接口逐P核验;atguigu官网 https://www.atguigu.com/video/346/ 仅作目录速查);88-90 集(TokenTextSplitter/SemanticChunker)只作了解、非主读(SemanticChunker 依赖 Day45 embedding,见下方勿顺翻行)
 - 官方文档速查:LangChain Text Splitters 集成页(RecursiveCharacterTextSplitter、chunk_size、chunk_overlap 原样示例)https://docs.langchain.com/oss/python/integrations/splitters/index.md ;切分策略说明 https://docs.langchain.com/oss/python/langchain/chunking.md ;Document loader 接口概念(load()/lazy_load() 标准接口;页内明确 TextLoader/PyPDFLoader 等属已停维护的 langchain-community)https://docs.langchain.com/oss/python/integrations/document_loaders/index.md ;检索词"RecursiveCharacterTextSplitter chunk_size chunk_overlap 中文"。
 - 概念补充:Datawhale LLM 入门教程(A级)— C4/2 文档加载 https://datawhalechina.github.io/llm-cookbook/C4/2.%20文档加载%20Document%20Loading.md (真讲 loader.load() 与 Document 的 page_content/metadata 结构;⚠ 该页只讲 PDF/YouTube音频/网页加载,不讲本地 txt/md——本地 txt/md 加载看主教材 80/83 集,其 TextLoader 写法属 langchain-community,官方已标停维护,仅作教学体验,产物主路线推荐已学 open/with;示例为旧版 LangChain 写法,代码别照抄) ;C4/3 文档分割 https://datawhalechina.github.io/llm-cookbook/C4/3.%20文档分割%20Splitting.md (真讲 RecursiveCharacterTextSplitter/CharacterTextSplitter 与 4 个参数;示例为旧版 LangChain 写法)
-- ⚠ 勿顺翻:chunking 页的 token 化/语义等进阶切分策略只作了解,其 LangSmith RAG 评测链接属第08周;主教材 88-90 集(TokenTextSplitter/SemanticChunker,后者依赖 Day45 embedding)与 splitters 集成页的 token/结构类(Markdown/HTML/JSON/code)切分器子页只作了解;主教材 47-77 集(Memory/Agent/Tool)属第09周;Datawhale C4/4 向量库与 C4/5 检索、C4/6 问答属 Day45-47 首教,C4/7 聊天属第09周——想试请放 day44/beyond/
+- ⚠ 勿顺翻:chunking 页的 token 化/语义等进阶切分策略只作了解,其 LangSmith RAG 评测链接属第08周;主教材 88-90 集(TokenTextSplitter/SemanticChunker,后者依赖 Day45 embedding)与 splitters 集成页的 token/结构类(Markdown/HTML/JSON/code)切分器子页只作了解;主教材 47-77 集(Memory/Agent/Tool)属第09周(其中 47-59 旧Memory/65-77 AgentExecutor 过时勿看,第09周改指新课1.x);Datawhale C4/4 向量库与 C4/5 检索、C4/6 问答属 Day45-47 首教,C4/7 聊天属第09周——想试请放 day44/beyond/
 
 ### 时间分配
 
@@ -224,11 +225,11 @@ print(col.count())                           # 已存入的向量条数
 
 ### 教材与章节
 
-- 主教材:尚硅谷 LangChain 从入门到实战(A级)— 91-92 集(嵌入模型与向量化举例)、93-95 集(向量存储/数据存储/检索方法):https://www.atguigu.com/video/346/
+- 主教材:尚硅谷 LangChain 从入门到实战(A级,旧课100集版)— 91-92 集(嵌入模型与向量化举例)、93-95 集(向量存储/数据存储/检索方法):https://www.bilibili.com/video/BV1ZppNzHEY4 (集号?p=N,如?p=93;2026-12-29 B站接口逐P核验;atguigu官网 https://www.atguigu.com/video/346/ 仅作目录速查)
 - 官方文档速查:Chroma Getting Started(Client/create_collection/add/query/count)https://docs.trychroma.com/docs/overview/getting-started ;Manage Collections(add/count/peek)https://docs.trychroma.com/docs/collections/manage-collections ;Python Client 参考(PersistentClient/EphemeralClient/create_collection)https://docs.trychroma.com/reference/python ;Collection 参考(add 的 DuplicateIDError、get/count/query)https://docs.trychroma.com/reference/python/collection ;Milvus 官方文档(生产级向量库,认知):https://milvus.io/docs/ ;检索词"Chroma 向量库 中文 教程"、"embedding 向量化 是什么"。
 - 概念补充:Datawhale LLM 入门教程(A级)— C4/4 向量数据库与词向量 https://datawhalechina.github.io/llm-cookbook/C4/4.%20向量数据库与词向量%20Vectorstores%20and%20Embeddings.md (真讲 embeddings 概念与 chromadb 用法;示例为旧版 LangChain/OpenAI 写法)
 - embedding 模型接入(国产,api_key 环境变量):阿里云百炼「向量化」页 https://help.aliyun.com/zh/model-studio/embedding (OpenAI 兼容 / DashScope 调用、DASHSCOPE_API_KEY 环境变量、text-embedding 系列与维度)
-- ⚠ 勿顺翻:Chroma 页的 metadata where 过滤等属进阶,本周只读"建库/写入/计数/query";Datawhale C4/5 检索属明天(Day46)、C4/6 问答属 Day47;主教材 47-77 集属第09周——想试请放 day45/beyond/
+- ⚠ 勿顺翻:Chroma 页的 metadata where 过滤等属进阶,本周只读"建库/写入/计数/query";Datawhale C4/5 检索属明天(Day46)、C4/6 问答属 Day47;主教材 47-77 集属第09周(其中 47-59 旧Memory/65-77 AgentExecutor 过时勿看,第09周改指新课1.x)——想试请放 day45/beyond/
 
 ### 时间分配
 
@@ -304,7 +305,7 @@ print(res["ids"])                  # 命中片段的 id(明天做引用雏形用
 
 ### 教材与章节
 
-- 主教材:尚硅谷 LangChain 从入门到实战(A级)— 96-97 集(检索器介绍与不同检索策略):https://www.atguigu.com/video/346/
+- 主教材:尚硅谷 LangChain 从入门到实战(A级,旧课100集版)— 96-97 集(检索器介绍与不同检索策略):https://www.bilibili.com/video/BV1ZppNzHEY4?p=96 (集号?p=N;2026-12-29 B站接口逐P核验;atguigu官网 https://www.atguigu.com/video/346/ 仅作目录速查)
 - 官方文档速查:Chroma Getting Started(query_texts/n_results/distances 返回示例)https://docs.trychroma.com/docs/overview/getting-started ;Collection 参考(query 参数)https://docs.trychroma.com/reference/python/collection ;LangChain「Build a semantic search engine」的 Use retrievers 节 https://docs.langchain.com/oss/python/langchain/knowledge-base.md ;Retriever 集成索引 https://docs.langchain.com/oss/python/integrations/retrievers/index.md ;检索词"向量检索 topK 相似度 中文"、"retriever as_retriever 用法"。
 - 概念补充:Datawhale LLM 入门教程(A级)— C4/5 检索 https://datawhalechina.github.io/llm-cookbook/C4/5.%20检索%20Retrieval.md (概念参考,示例为旧版 LangChain 写法)
 - ⚠ 勿顺翻:Chroma 的 where 元数据过滤、LangChain 的 retrieval-optimization(混合检索/重排 rerank)与 knowledge-base 后半段均属进阶/第08周;Datawhale C4/6 问答属明天(Day47)、C4/7 聊天属后续——想试请放 day46/beyond/
@@ -383,11 +384,11 @@ else:
 
 ### 教材与章节
 
-- 主教材:尚硅谷 LangChain 从入门到实战(A级)— 98 集(RAG 结合大模型的使用举例)、99 集(综合案例:智能对话助手):https://www.atguigu.com/video/346/
+- 主教材:尚硅谷 LangChain 从入门到实战(A级,旧课100集版)— 98 集(RAG 结合大模型的使用举例)、99 集(综合案例:智能对话助手):https://www.bilibili.com/video/BV1ZppNzHEY4?p=98 (集号?p=N;2026-12-29 B站接口逐P核验;atguigu官网 https://www.atguigu.com/video/346/ 仅作目录速查;若案例涉及旧Memory/Agent写法,以本教程 langchain_core 口径为准,勿照抄)
 - 官方文档速查:LangChain「Build a semantic search engine with LangChain」(建文档→嵌入→向量库→索引→查询→retrievers→拼 context 交给模型)https://docs.langchain.com/oss/python/langchain/knowledge-base.md ;检索词"RAG 全链路 检索增强生成 中文 实战"。
 - 概念补充:Datawhale LLM 入门教程(A级)— C4/6 问答 https://datawhalechina.github.io/llm-cookbook/C4/6.%20问答%20Question%20Answering.md (概念参考)
 - 模型封装:同 Day43「教材与章节」(ChatDeepSeek / ChatQwen / ChatOpenAI 三选一,key 走环境变量)
-- ⚠ 勿顺翻:knowledge-base 页的 retrieval-optimization/混合检索/rerank 属第08周;Datawhale C4/7 聊天、主教材 47-77 集属第09周——想试请放 day47/beyond/
+- ⚠ 勿顺翻:knowledge-base 页的 retrieval-optimization/混合检索/rerank 属第08周;Datawhale C4/7 聊天、主教材 47-77 集属第09周(其中 47-59 旧Memory/65-77 AgentExecutor 过时勿看,第09周改指新课1.x)——想试请放 day47/beyond/
 
 ### 时间分配
 
@@ -466,9 +467,9 @@ print(resp.json()["answer"])                       # 平台已完成 RAG,这里�
 
 - 主教材/官方文档:Dify 官方文档 https://docs.dify.ai/ ;Dify API 入门(获取 API Key、基地址 https://api.dify.ai/v1、各应用类型端点)https://docs.dify.ai/en/api-reference/guides/get-started.md ;Chat App API(chat-messages 发送消息)https://docs.dify.ai/en/api-reference/guides/chat.md ;检索词"Dify 官方文档 中文 知识库"。
 - Coze(扣子):官方站点 https://www.coze.cn/ (2026-12-24 抓取仅得 JS 壳标题,疑似改版,需人工确认;可改按检索词"扣子 开发者文档 发布 API 个人访问令牌"自查);本周产出是"Dify 或 Coze 二选一",以 Dify 路线为主即可。
-- 视频(A级):尚硅谷 LangChain 从入门到实战(98-99 集 RAG 综合案例可对照理解;该课无 Dify/Coze 低代码章节):https://www.atguigu.com/video/346/
+- 视频(A级):尚硅谷 LangChain 从入门到实战(旧课100集版,98-99 集 RAG 综合案例可对照理解;该课无 Dify/Coze 低代码章节):https://www.bilibili.com/video/BV1ZppNzHEY4?p=98 (集号?p=N;2026-12-29 B站接口逐P核验;atguigu官网 https://www.atguigu.com/video/346/ 仅作目录速查)
 - HTTP 调用复习:requests 英文 quickstart(POST/headers/json=/timeout)https://requests.readthedocs.io/en/stable/user/quickstart/ ;中文可回看廖雪峰 17.2 requests https://liaoxuefeng.com/books/python/third-party-modules/requests/index.html
-- ⚠ 勿顺翻:Dify 文档的 Workflow/Chatflow 编排、Agent、知识库 API 属后续或进阶,本周只搭"知识库问答应用 + 调一次 chat-messages";主教材 47-77 集属第09周——想试请放 day48/beyond/
+- ⚠ 勿顺翻:Dify 文档的 Workflow/Chatflow 编排、Agent、知识库 API 属后续或进阶,本周只搭"知识库问答应用 + 调一次 chat-messages";主教材 47-77 集属第09周(其中 47-59 旧Memory/65-77 AgentExecutor 过时勿看,第09周改指新课1.x)——想试请放 day48/beyond/
 
 ### 时间分配
 

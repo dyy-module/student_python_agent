@@ -11,7 +11,7 @@
 
 - 主题:把 AI 后端从"脚本"升级为"可部署服务"——用 FastAPI 暴露带类型校验的 HTTP/SSE 接口,用 Docker 固化运行环境,用 docker-compose 一键编排多服务。
 - 为什么对拿offer有用:FastAPI 是当前 AI 应用后端的**主流框架**,招聘 JD 硬门槛技能里"后端/API"几乎默认指向它(自带 Pydantic 类型校验 + OpenAPI 文档,和你熟悉的 TS 类型心智高度契合);Docker 是部署与团队协作的**必备工程能力**(解决"在我机器上能跑"的顽疾),JD 高频要求"Linux + Git + Docker"。本周把第10-12周你写的 React 流式前端真正接到一个后端服务上,并容器化,是项目1上线、第14周云端部署的直接地基——面试时"我用 FastAPI 做了 SSE 流式后端并用 Docker Compose 编排上线"是可讲的完整工程闭环。
-- 教材使用策略:主教材 黑马 FastAPI(A级视频)+ FastAPI 官方中文文档(60%),Docker 用 尚硅谷 Docker(A级视频)+ 官方文档搜索词(25%),菜鸟/廖雪峰做语法速查(15%)。FastAPI 部分优先用你的 Express/Koa + TS 经验做映射式理解,只重点看差异(装饰器路由、Pydantic 自动校验、依赖注入)。
+- 教材使用策略:主教材 黑马 FastAPI(A级视频,B站68集版,黑马官方号,2025-12-10发布,2026-12-29 B站接口逐P核验)https://www.bilibili.com/video/BV1zV2QBtE39 (集号?p=N)+ FastAPI 官方中文文档(60%),Docker 用 尚硅谷 Docker(A级视频)+ 官方文档搜索词(25%),菜鸟/廖雪峰做语法速查(15%)。itheima https://yun.itheima.com/course/1084.html 降级为配套源码/讲义入口(目录页仅列前29节,节名与B站P1-29一致;骨架原"54节"失实)。⚠切片边界与本周闭包一致:FastAPI 只看 P2-14(基础)与 P16(依赖注入,day87);P15 中间件非本周首教仅认知;P17-29(ORM/SQL)与 P30-68(头条项目,含 P62-66 Redis/P67-68 AI问答)依赖未学前置勿顺翻;全68集无SSE/流式专集,day86 流式以官方SSE页为主教材(见 day86 教材段)。FastAPI 部分优先用你的 Express/Koa + TS 经验做映射式理解,只重点看差异(装饰器路由、Pydantic 自动校验、依赖注入)。
 - 本周结束时应能做到:
   1. 用 FastAPI 写带 Pydantic 请求/响应模型的路由,并用依赖注入(Depends)统一管理配置。
   2. 写一个 SSE 流式接口(后端从环境变量读 key 调国产大模型),让第10-12周的前端逐字接收。
@@ -37,7 +37,7 @@ AI 应用线:大模型 API 调用/**环境变量读 key(零硬编码)**/Prompt �
 
 ### 学习内容
 
-- 安装与启动:venv 内 `pip install fastapi uvicorn`,用 `uvicorn main:app --reload` 起服务(JS对应 npm i express + node 起服务)
+- 安装与启动:venv 内 `pip install fastapi uvicorn`,用 `uvicorn main:app --reload` 起服务(JS对应 npm i express + node 起服务);可选对照(可选、不作验收硬项):官方现主推 `fastapi dev main.py`(装 fastapi-cli,自动 --reload,见 https://fastapi.tiangolo.com/zh/tutorial/first-steps/ ,2026-12-29核验);本周主路线仍 uvicorn --reload(仍有效,与产物闭包一致),两者任选
 - 路由装饰器 `@app.get/@app.post` 与路径/查询参数(JS对应 app.get/app.post + req.params/req.query)
 - Pydantic `BaseModel` 定义请求体/响应模型,自动校验与序列化(JS对应 zod schema / TS interface)
 - 自动交互式文档 `/docs`(OpenAPI/Swagger,前端联调利器)
@@ -62,13 +62,14 @@ def root():
     return {"msg": "服务已启动"}
 
 @app.post("/items")
-def create_item(item: Item):     # 请求体自动解析为 Item 并校验
-    return {"ok": True, "name": item.name}
+def create_item(item: Item) -> Item:   # 返回类型注解即响应模型(官方现行首教写法)
+    return Item(name=item.name, price=item.price)   # 返回模型实例,框架自动序列化并按模型过滤字段
+# 等价写法:@app.post("/items", response_model=Item)(返回类型无法表达时用,如返回 dict/list)
 ```
 
 ### 教材与章节
 
-- 主教材/视频(A级,已核验):黑马 FastAPI 从入门到实战 https://yun.itheima.com/course/1084.html
+- 主教材/视频(A级,已核验):黑马 FastAPI 从入门到实战(B站68集版,黑马官方号,2025-12-10发布)— P2-14 基础入门(P4 路由/P5-7 路径与查询参数/P8-9 请求体与Field/P10-14 响应类型与异常)https://www.bilibili.com/video/BV1zV2QBtE39?p=2 (集号?p=N;2026-12-29 B站接口逐P核验)。itheima https://yun.itheima.com/course/1084.html 为配套源码/讲义入口(目录页仅列前29节)。⚠勿顺翻:P15 中间件仅认知;P16 依赖注入属 day87;P17-29 ORM/SQL 与 P30-68 头条项目未学前置勿看
 - 速查:FastAPI 官方中文文档 — 教程/第一步、请求体与 Pydantic https://fastapi.tiangolo.com/zh/
 - 语法速查:菜鸟教程 Python3 https://www.runoob.com/python3/ ;搜索词「FastAPI Pydantic 请求模型 响应模型 中文」
 
@@ -110,7 +111,7 @@ def create_item(item: Item):     # 请求体自动解析为 Item 并校验
 
 | 学习内容 | 教材章节 | 当日产物 | 产物所用知识点 |
 | --- | --- | --- | --- |
-| FastAPI 路由/请求响应/Pydantic 模型/项目拆分 | 黑马FastAPI;FastAPI官方中文-教程 | main.py + requirements.txt | FastAPI 路由装饰器、路径/查询参数、Pydantic BaseModel、类型注解、/docs |
+| FastAPI 路由/请求响应/Pydantic 模型/项目拆分 | 黑马FastAPI(B站68集版P2-14);FastAPI官方中文-教程 | main.py + requirements.txt | FastAPI 路由装饰器、路径/查询参数、Pydantic BaseModel、类型注解、/docs |
 
 【超前】标注集中区:本日无超前内容(依赖注入 Depends 明日深入;Nginx/HTTPS 属第14周)。
 硬约束复查:仅用 day85 闭包知识点 ✓ 第三方库合规(fastapi/uvicorn,Day22 已解禁,写入 requirements.txt)✓ key 零硬编码(本日不涉及 key)✓ .py≤120行 ✓ extra/命名正确 ✓
@@ -154,7 +155,8 @@ def stream():
 
 ### 教材与章节
 
-- 主教材/视频(A级,已核验):黑马 FastAPI https://yun.itheima.com/course/1084.html
+- 主教材/视频(A级,已核验):黑马 FastAPI(B站68集版)响应段 P10-14 https://www.bilibili.com/video/BV1zV2QBtE39?p=10 (2026-12-29 B站接口逐P核验;itheima https://yun.itheima.com/course/1084.html 为配套源码/讲义入口,目录页仅列前29节)。⚠全68集无SSE/流式专集(逐P核验),本日流式实现以下行官方SSE页为主教材;勿顺翻 P17-29/P30-68
+- 流式主教材(官方):FastAPI 官方中文 SSE 页 https://fastapi.tiangolo.com/zh/tutorial/server-sent-events/ (2026-12-29核验;0.135.0+ 提供原生 EventSourceResponse(from fastapi.sse),自动15秒ping/Cache-Control:no-cache/自动X-Accel-Buffering:no)。本日主路线仍 StreamingResponse+异步生成器(与产物闭包一致,该写法仍现行未弃用);EventSourceResponse 仅作可选新式对照(可选、不作验收硬项)
 - 速查:FastAPI 官方中文文档 https://fastapi.tiangolo.com/zh/ ;搜索词「FastAPI StreamingResponse SSE 流式 服务端」
 - 语法速查:Python 官方中文 asyncio(异步生成器)https://docs.python.org/zh-cn/3/library/asyncio.html
 
@@ -194,7 +196,7 @@ def stream():
 
 | 学习内容 | 教材章节 | 当日产物 | 产物所用知识点 |
 | --- | --- | --- | --- |
-| FastAPI SSE 流式接口/异步生成器/WebSocket 认知 | 黑马FastAPI;FastAPI官方中文;Python官方-asyncio | sse_api.py | StreamingResponse、异步生成器、SSE 帧格式、asyncio.sleep、Pydantic、路由 |
+| FastAPI SSE 流式接口/异步生成器/WebSocket 认知 | 黑马FastAPI(B站68集版P10-14);FastAPI官方中文-SSE;Python官方-asyncio | sse_api.py | StreamingResponse、异步生成器、SSE 帧格式、asyncio.sleep、Pydantic、路由 |
 
 【超前】标注集中区:WebSocket 心跳/断线重连/集群属【超前】,本日仅认知 WS 存在与基本用法,不深入;生产级 SSE 反代缓冲关闭(Nginx X-Accel-Buffering)属第14周/【超前】。
 硬约束复查:仅用 day86 闭包知识点 ✓ 第三方库合规(fastapi/uvicorn)✓ key 零硬编码(本日不接大模型,不涉及 key)✓ .py≤120行 ✓ extra/命名正确 ✓
@@ -237,7 +239,8 @@ def chat(s=Depends(get_settings)):         # Depends 注入配置(≈ 中间件/
 
 ### 教材与章节
 
-- 主教材/视频(A级,已核验):黑马 FastAPI https://yun.itheima.com/course/1084.html
+- 主教材/视频(A级,已核验):黑马 FastAPI(B站68集版)依赖注入 P16 https://www.bilibili.com/video/BV1zV2QBtE39?p=16 (2026-12-29 B站接口逐P核验;itheima https://yun.itheima.com/course/1084.html 为配套源码/讲义入口,目录页仅列前29节)。⚠勿顺翻:P17-29 ORM/SQL 与 P30-68 头条项目(P62-66 Redis/P67-68 AI问答)未学前置勿看
+- 可选新式对照(可选、不作验收硬项):官方首教已切 Annotated 写法 `s: Annotated[dict, Depends(get_settings)]`(https://fastapi.tiangolo.com/zh/tutorial/dependencies/ ,2026-12-29核验);本日主路线保留 `s=Depends(get_settings)`(仍有效,官方保留在"Other versions and variants"),两者等价,产物任选
 - 速查:FastAPI 官方中文文档(依赖注入)https://fastapi.tiangolo.com/zh/ ;国产大模型官方文档(A级)DeepSeek https://api-docs.deepseek.com/zh-cn/ 、阿里云百炼通义千问 https://help.aliyun.com/zh/model-studio/qwen-function-calling 、智谱 GLM https://docs.bigmodel.cn/cn/guide/develop/http/introduction
 - 语法速查:菜鸟教程 Python3 https://www.runoob.com/python3/ ;搜索词「FastAPI 依赖注入 Depends 中文」
 
@@ -278,7 +281,7 @@ def chat(s=Depends(get_settings)):         # Depends 注入配置(≈ 中间件/
 
 | 学习内容 | 教材章节 | 当日产物 | 产物所用知识点 |
 | --- | --- | --- | --- |
-| 依赖注入/环境变量读 key/大模型代理/SSE 转发 | 黑马FastAPI;FastAPI官方中文;大模型官方文档 | llm_proxy.py + .env.example | Depends、os.getenv、Pydantic、StreamingResponse、异步生成器、大模型 API、异常、f-string |
+| 依赖注入/环境变量读 key/大模型代理/SSE 转发 | 黑马FastAPI(B站68集版P16);FastAPI官方中文;大模型官方文档 | llm_proxy.py + .env.example | Depends、os.getenv、Pydantic、StreamingResponse、异步生成器、大模型 API、异常、f-string |
 
 【超前】标注集中区:key 的密钥管理服务(Vault/KMS)、限流与鉴权中间件(JWT/OAuth)属【超前】,本日仅用环境变量 + 空值校验,不深入。
 硬约束复查:仅用 day87 闭包知识点 ✓ 第三方库合规(fastapi/uvicorn/大模型 SDK)✓ **key 零硬编码(环境变量读取,.env 不入库)** ✓ .py≤120行 ✓ extra/命名正确 ✓
@@ -364,7 +367,7 @@ CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
 
 ## Day89(周五,7h)· docker-compose:FastAPI + 向量库多服务编排 + env 注入
 
-今天从"单个容器"升级到"一组容器协同"。真实的 AI 后端不止一个服务:FastAPI 应用 + 向量库(项目1 用 pgvector/Chroma/Milvus)+ 可能的 DB。手动 docker run 一个个起太痛苦,docker-compose 用一个 yml 文件声明所有服务、网络、依赖与环境变量,一条命令全起。这是项目1"本地一键起全链路"的关键。产出:一份编排 api + 向量库的 docker-compose.yml。
+今天从"单个容器"升级到"一组容器协同"。真实的 AI 后端不止一个服务:FastAPI 应用 + 向量库(项目1 用 pgvector/Chroma(Milvus 仅认知))+ 可能的 DB。手动 docker run 一个个起太痛苦,docker-compose 用一个 yml 文件声明所有服务、网络、依赖与环境变量,一条命令全起。这是项目1"本地一键起全链路"的关键。产出:一份编排 api + 向量库的 docker-compose.yml。
 
 💡 JS开发者速读:docker-compose.yml ≈ 一个"多服务版的 package.json scripts + 环境声明"——你在 monorepo 里用 `concurrently` 或 docker-compose 起前端+后端+DB 的经验可迁移;`services` ≈ 你的多个 workspace 包;`depends_on` ≈ 启动顺序依赖(像 `wait-on`);`env_file` ≈ 把 `.env` 喂给容器(≈ dotenv,但注入到容器环境);`ports` ≈ 端口映射;`build` vs `image` ≈ 本地构建 vs 拉现成镜像(≈ 自建包 vs npm 依赖)。
 
@@ -476,7 +479,7 @@ rag_backend/                 # 综合项目分层(结构演示,非产物答案)
 
 ### 教材与章节
 
-- 主教材/视频(A级,已核验):黑马 FastAPI https://yun.itheima.com/course/1084.html + 尚硅谷 Docker https://www.atguigu.com/video/307(综合)
+- 主教材/视频(A级,已核验):黑马 FastAPI(B站68集版,P2-14+P16 回顾)https://www.bilibili.com/video/BV1zV2QBtE39?p=2 (2026-12-29 B站接口逐P核验;itheima https://yun.itheima.com/course/1084.html 为配套源码/讲义入口,目录页仅列前29节)+ 尚硅谷 Docker https://www.atguigu.com/video/307(综合)
 - 速查:FastAPI 官方中文文档 https://fastapi.tiangolo.com/zh/ ;Docker/Compose 官方文档用中文搜索词定位
 - 语法速查:廖雪峰 Python(综合回顾)https://liaoxuefeng.com/books/python/ ;菜鸟教程 Python3 https://www.runoob.com/python3/
 
