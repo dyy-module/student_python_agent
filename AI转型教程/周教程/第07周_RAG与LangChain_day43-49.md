@@ -5,6 +5,7 @@
 > 变更记录:2026-11-30(day35 对账批量订正):DeepSeek 旧域 platform.deepseek.com 切换为已核验官方域 api-docs.deepseek.com(同第05周 v1.1③ 口径,销 README 2026-11-15 跨周呆账);仅改教材链接,知识点排期未变。
 > 变更记录:v1.1(2026-12-24 第07周检测订正):①交检口径回填——Day43-48 index.md 产出行补"代码块纯 Python 可运行"与末两行自检,Day49 通过标准/对账同步;②6 个讲解代码块补"教学演示,非产物答案"标注;③逐日教材段补"⚠ 勿顺翻"与 dayN/beyond/ 口径;④锚点订正——Day43/47 模型封装补 LangChain 官方 ChatDeepSeek/ChatQwen 集成页与智谱 LangChain 集成页,Day45 embedding 换百炼「向量化」页,官方 LangChain 根链换章节级页,Datawhale 根链换章节直链,Day48 requests 中文 404 换英文 quickstart,Coze 标需人工确认;⑤教-用缺口回填——Day45 重复 id(DuplicateIDError)与持久化 PersistentClient、Day46 无相关内容需 distances 阈值、Day47 join 注释精确化与"明天周检测"改 Day49;⑥口径统一——Day47 model/embedding key 改条件式表述、Day49 对账标题步数、周头首教清单展开到 API 级、前置闭包/周尾累计清单补 issubclass/json.dumps/pathlib、周头产物约定补两行自检与 beyond/ 口径。知识点排期未变。
 > 变更记录:v1.2(2026-12-27 第06周对账连带,闸门时限口径修订):Day49 周检测任务行/通过标准/补救方案及周头「本周结束时应能做到」里的 45 分钟硬线措辞,统一改为「通过线≤90min;45min 为熟练参考线」(对齐 00_验证规则与里程碑表 2026-12-27 修订);知识点排期未变。
+> 变更记录:v1.3(2026-12-28 day44 检测订正):①锚点加注——Datawhale C4/2 真讲 loader.load() 与 Document 结构,但只讲 PDF/YouTube音频/网页加载、不讲本地 txt/md;本地 txt/md 加载真出处=主教材 80/83 集(TextLoader 属 langchain-community,官方已标停维护,仅作教学体验,产物主路线推荐已学 open/with);补官方 Document loader 集成页(load()/lazy_load() 接口与停用注记,2026-12-28 实测 200)为 loader 概念锚点;②勿顺翻补全——主教材 88-90 集(SemanticChunker 依赖 Day45 embedding)、splitters 页 token/结构类切分器子页、chunking 页 LangSmith 评测链接(第08周);③产出补依赖动作——确认 langchain-text-splitters 在 venv 内并显式写入 requirements.txt(走 TextLoader 路线另装 langchain-community);④闭包补 sum——extra「平均片段长度」用内置 sum()(与 len 同族,day44 增补·实战必需),登记于周头首教清单、跟练口径行、验收表与周尾累计清单;⑤学习内容「Document/字符串片段」补 C4/2 §1.2 指针。除 sum 为 day44 增补项外,知识点排期未变。
 > 本周产物约定:固定产物置于 学习产物/第07周/dayN/<文件名>.py;跟练统一命名 extra_*.py 放入 学习产物/第07周/dayN/extra/ 子目录,严禁混放;每日笔记为同目录 index.md(代码块纯 Python 可运行,禁混 JS 语法;末两行自检:①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点);越界探索放 dayN/beyond/(放对目录即留痕,不计分不扣分)。
 
 ## 本周概览
@@ -22,7 +23,7 @@
 
 基础类型(int/float/str/bool/None)、print/input、f-string、控制流(if/elif/else、for/while/range/enumerate/break/continue)、字符串切片与方法、list/tuple/dict/set、推导式、切片进阶、生成器表达式、random、datetime;def/docstring、参数全体系(含 *args/**kwargs)、lambda、map/filter、模块与包、import、闭包、nonlocal、装饰器概念;OOP(class/__init__/self、继承/重写/super/多态、魔术方法、isinstance/type/issubclass)、文件读写(open/with/模式/encoding)、异常全体系(try/except/else/finally、raise、自定义异常);venv/pip/requirements.txt、requests、正则 re、类型提示 typing、asyncio;大模型 SDK 调用、环境变量读 key(零硬编码)、Chat API、Prompt 工程、结构化输出 JSON Mode、json.loads/json.dumps、pathlib(day29 增补);流式 Streaming、Function Calling、多轮上下文管理。
 
-本周新增(首教):**LangChain**(模型封装:国产大模型接入 ChatDeepSeek/ChatQwen/ChatOpenAI、ChatPromptTemplate 的 from_template/from_messages、输出解析器 StrOutputParser);**LCEL**(`|` 管道组合 Runnable、chain.invoke 一次跑完"填模板→模型→解析");**文档加载与切分**(Document Loader、langchain_text_splitters 的 RecursiveCharacterTextSplitter、chunk_size/chunk_overlap、Document 与片段结构);**向量数据库**(embedding 文本→向量、embedding 来源(Chroma 默认内置函数/国产 API)、Chroma 的 create_collection/add/count、query 检索返回结构 documents/distances/ids、相似度/距离、topK(n_results)、重复 id 的 DuplicateIDError、持久化 PersistentClient vs 内存客户端、Milvus/Faiss 定位认知);**RAG 全链路**(加载→切分→向量化→检索→拼 context→基于资料生成降低幻觉);**Dify/Coze 入门**(低代码搭 RAG 应用、创建知识库→发布获取 HTTP API→用 requests 调用)。
+本周新增(首教):**LangChain**(模型封装:国产大模型接入 ChatDeepSeek/ChatQwen/ChatOpenAI、ChatPromptTemplate 的 from_template/from_messages、输出解析器 StrOutputParser);**LCEL**(`|` 管道组合 Runnable、chain.invoke 一次跑完"填模板→模型→解析");**文档加载与切分**(Document Loader、langchain_text_splitters 的 RecursiveCharacterTextSplitter、chunk_size/chunk_overlap、Document 与片段结构;day44 增补内置聚合 sum,实战必需·extra 求平均片段长度用,与 len 同族);**向量数据库**(embedding 文本→向量、embedding 来源(Chroma 默认内置函数/国产 API)、Chroma 的 create_collection/add/count、query 检索返回结构 documents/distances/ids、相似度/距离、topK(n_results)、重复 id 的 DuplicateIDError、持久化 PersistentClient vs 内存客户端、Milvus/Faiss 定位认知);**RAG 全链路**(加载→切分→向量化→检索→拼 context→基于资料生成降低幻觉);**Dify/Coze 入门**(低代码搭 RAG 应用、创建知识库→发布获取 HTTP API→用 requests 调用)。
 
 【超前】预警:重排 rerank、引用标注、RAG 评测方法(命中率/召回)第08周首教;Agent、Tool、Memory、ReAct、LangGraph、MCP 第09周首教;混合检索、Agentic RAG、生成式 UI 等本周均不深入。若本周产物偶尔触及相关概念,仅以【超前】最小片段出现并标注(见 Day48 引用雏形)。LangChain 官方文档站已 Agent 化(首页为 create_agent),其 agents/tools/middleware 及智谱「LangChain 集成」页的「高级功能(智能代理/自定义工具)」「对话记忆管理」同属第09周,教材段已逐日标注勿顺翻。
 
@@ -122,7 +123,7 @@ RAG 的第一步不是调模型,而是"喂对资料"。今天解决"怎么把一
 - 文档加载器(Document Loader):从本地 txt/md 等读入原始文本
 - 文本切分器(RecursiveCharacterTextSplitter 等)的作用与选型
 - chunk_size(每块最大长度)与 chunk_overlap(相邻块重叠)的含义与调参直觉
-- 切分结果的结构:一组 Document/字符串片段
+- 切分结果的结构:一组 Document/字符串片段(Document 的 page_content/metadata 结构见 Datawhale C4/2 §1.2)
 - 为什么要切分(上下文限制 + 检索粒度)
 
 ### 讲解
@@ -144,9 +145,9 @@ for i, c in enumerate(chunks):
 ### 教材与章节
 
 - 主教材:尚硅谷 LangChain 从入门到实战(A级)— 80-83 集(各类文档加载器)、84-90 集(为什么切分与各类 TextSplitter,含 RecursiveCharacterTextSplitter):https://www.atguigu.com/video/346/
-- 官方文档速查:LangChain Text Splitters 集成页(RecursiveCharacterTextSplitter、chunk_size、chunk_overlap 原样示例)https://docs.langchain.com/oss/python/integrations/splitters/index.md ;切分策略说明 https://docs.langchain.com/oss/python/langchain/chunking.md ;检索词"RecursiveCharacterTextSplitter chunk_size chunk_overlap 中文"。
-- 概念补充:Datawhale LLM 入门教程(A级)— C4/2 文档加载 https://datawhalechina.github.io/llm-cookbook/C4/2.%20文档加载%20Document%20Loading.md ;C4/3 文档分割 https://datawhalechina.github.io/llm-cookbook/C4/3.%20文档分割%20Splitting.md (真讲 RecursiveCharacterTextSplitter/CharacterTextSplitter 与 4 个参数;示例为旧版 LangChain 写法)
-- ⚠ 勿顺翻:chunking 页的 token 化/语义等进阶切分策略只作了解;主教材 47-77 集(Memory/Agent/Tool)属第09周;Datawhale C4/4 向量库与 C4/5 检索、C4/6 问答属 Day45-47 首教,C4/7 聊天属第09周——想试请放 day44/beyond/
+- 官方文档速查:LangChain Text Splitters 集成页(RecursiveCharacterTextSplitter、chunk_size、chunk_overlap 原样示例)https://docs.langchain.com/oss/python/integrations/splitters/index.md ;切分策略说明 https://docs.langchain.com/oss/python/langchain/chunking.md ;Document loader 接口概念(load()/lazy_load() 标准接口;页内明确 TextLoader/PyPDFLoader 等属已停维护的 langchain-community)https://docs.langchain.com/oss/python/integrations/document_loaders/index.md ;检索词"RecursiveCharacterTextSplitter chunk_size chunk_overlap 中文"。
+- 概念补充:Datawhale LLM 入门教程(A级)— C4/2 文档加载 https://datawhalechina.github.io/llm-cookbook/C4/2.%20文档加载%20Document%20Loading.md (真讲 loader.load() 与 Document 的 page_content/metadata 结构;⚠ 该页只讲 PDF/YouTube音频/网页加载,不讲本地 txt/md——本地 txt/md 加载看主教材 80/83 集,其 TextLoader 写法属 langchain-community,官方已标停维护,仅作教学体验,产物主路线推荐已学 open/with;示例为旧版 LangChain 写法,代码别照抄) ;C4/3 文档分割 https://datawhalechina.github.io/llm-cookbook/C4/3.%20文档分割%20Splitting.md (真讲 RecursiveCharacterTextSplitter/CharacterTextSplitter 与 4 个参数;示例为旧版 LangChain 写法)
+- ⚠ 勿顺翻:chunking 页的 token 化/语义等进阶切分策略只作了解,其 LangSmith RAG 评测链接属第08周;主教材 88-90 集(TokenTextSplitter/SemanticChunker,后者依赖 Day45 embedding)与 splitters 集成页的 token/结构类(Markdown/HTML/JSON/code)切分器子页只作了解;主教材 47-77 集(Memory/Agent/Tool)属第09周;Datawhale C4/4 向量库与 C4/5 检索、C4/6 问答属 Day45-47 首教,C4/7 聊天属第09周——想试请放 day44/beyond/
 
 ### 时间分配
 
@@ -161,6 +162,7 @@ for i, c in enumerate(chunks):
 ### 当日产出
 
 - [ ] 编写 学习产物/第07周/day44/doc_load_split.py:文档加载与切分器(≤120行)
+  - 确认 langchain-text-splitters 在 venv 内并显式写入 requirements.txt(day43 装 langchain 时已连带安装,今日直接 import);若选 loader 路线体验 TextLoader,另装 langchain-community 并登记(官方已标停维护,仅作教学体验)
   - 用文件读写(已学 open/with)或 LangChain 文档加载器读入一份本地文本文档(可先在程序内用 with open("w") 生成一份中英文混合的 sample 文档,保证文件必存在)
   - 用文本切分器按设定的 chunk_size 与 chunk_overlap 把文档切成若干片段
   - 输入:本地文档路径 + 切分参数;输出:打印片段总数、每个片段的长度、首片段与尾片段的内容
@@ -178,12 +180,13 @@ for i, c in enumerate(chunks):
 ### 跟练清单(放extra/)
 
 - extra_chunk_tune.py:对同一段文档分别用 chunk_size=50/100/200(overlap 固定 20)切分,打印三组的片段数与平均片段长度,观察参数对切分粒度的影响。
+- 知识点口径:「平均片段长度」用内置 sum()(与 len 同族聚合函数,day44 增补·实战必需,已登记入闭包与周尾累计清单)。
 
 ### 当日验收(合规区)
 
 | 学习内容 | 教材章节 | 当日产物 | 产物所用知识点 |
 | ---- | ---- | ---- | ---- |
-| 文档加载 / text splitter / chunk_size 与 overlap | 尚硅谷 LangChain-文档切分;官方 Text Splitters | doc_load_split.py | 文档加载与切分、chunk_size/overlap、open/with、for、enumerate、len、print |
+| 文档加载 / text splitter / chunk_size 与 overlap | 尚硅谷 LangChain-文档切分;官方 Text Splitters | doc_load_split.py | 文档加载与切分、chunk_size/overlap、open/with、for、enumerate、len、print、sum(extra 求平均,day44 增补) |
 
 【超前】标注集中区:本日无超前内容(向量化/embedding 明天首教,今天只切分不向量)。
 硬约束复查:仅用 day44 闭包知识点 ✓ 第三方库合规(langchain-text-splitters 在 venv 内、已写 requirements.txt)✓ key 零硬编码(本日不调模型,无 key)✓ ≤120行 ✓ extra 命名正确 ✓
@@ -564,7 +567,7 @@ print(resp.json()["answer"])                       # 平台已完成 RAG,这里�
 
 - LangChain:模型封装(国产大模型接入 ChatDeepSeek/ChatQwen/ChatOpenAI)、ChatPromptTemplate(from_template/from_messages)、输出解析器 StrOutputParser
 - LCEL:`|` 管道组合(Runnable),chain.invoke 一次跑完"填模板→模型→解析"
-- 文档加载与切分:Document Loader、RecursiveCharacterTextSplitter(langchain_text_splitters)、chunk_size/chunk_overlap
+- 文档加载与切分:Document Loader、RecursiveCharacterTextSplitter(langchain_text_splitters)、chunk_size/chunk_overlap;内置聚合 sum(day44 增补·实战必需:extra 求平均片段长度,与 len 同族)
 - 向量数据库:embedding(文本→向量,Chroma 默认内置函数/国产 API)、Chroma 建库/写入(create_collection/add/count)、重复 id 的 DuplicateIDError、持久化 PersistentClient vs 内存客户端、query 检索返回结构(documents/distances/ids)、相似度/距离、topK(n_results);Milvus/Faiss 定位认知
 - RAG 全链路:文档加载→切分(chunk_size/chunk_overlap)→向量化→检索(retriever)→拼 context→基于资料生成(降低幻觉)
 - Dify/Coze 入门:低代码可视化搭 RAG 应用、发布获取 HTTP API(完整端点=基地址+/chat-messages)、用 requests 调用

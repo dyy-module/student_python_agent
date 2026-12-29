@@ -18,7 +18,7 @@
 
 - 主题:打通第三方库与工程实用技能——用虚拟环境隔离依赖、用 requests 访问网络、用正则清洗文本、用类型提示提升可维护性、用 asyncio 迈向高并发。
 - 为什么对拿offer有用:venv/pip 是工程化与部署的地基(第13周 FastAPI/Docker 的依赖隔离全靠它);requests 是调 API 与爬数据的主力(第05周大模型 API 调用、RAG 语料获取的雏形);正则 re 是文本清洗与结构化抽取的核心(RAG 文档预处理、脏数据提取);typing 类型提示是可维护性信号(FastAPI/Pydantic 靠类型注解驱动参数校验与自动文档);asyncio 是高并发 AI 服务的基础(第13周 FastAPI 异步接口、第06周流式 Streaming 都建立在事件循环之上)。本周直接锚定第05周国产大模型 API 与第13周 FastAPI 服务化。
-- 教材使用策略:主教材 廖雪峰Python(60%)+官方中文文档速查(25%)+菜鸟教程语法速查(15%)。requests/re/typing/asyncio 部分优先用你 10 年 JS/TS 经验做映射式理解(npm→pip、axios/fetch→requests、RegExp→re、TS类型→typing、Promise/async-await→asyncio),只重点看差异。
+- 教材使用策略:主教材 廖雪峰Python(60%)+官方中文文档速查(25%)+菜鸟教程语法速查(15%)。requests/re/typing/asyncio 部分优先用你 9 年 JS/TS 经验做映射式理解(npm→pip、axios/fetch→requests、RegExp→re、TS类型→typing、Promise/async-await→asyncio),只重点看差异。
 - 本周结束时应能做到:
   1. 用 `python -m venv` 建虚拟环境、激活后用 pip 装包,并用 `pip freeze` 生成 requirements.txt 锁定依赖。
   2. 用 requests 发起 GET/POST,读状态码/响应头/JSON,设超时并用 try/except 兜底网络异常。
@@ -114,7 +114,7 @@ print("来自路径:", requests.__file__)     # 路径含 .venv 即证明隔离�
 
 ## Day23(周二,7h)· requests:GET / POST / 状态码 / 超时 / JSON
 
-今天让程序真正联上网络。requests 是你访问一切 HTTP 接口的主力——第05周调国产大模型 API、RAG 抓语料,底层都是它。你已用 axios/fetch 十年,重点是搞清 Python 的写法差异(同步阻塞、显式超时、`.json()` 自动解析、异常靠 except 而非 Promise.catch)。产出:一个健壮的 HTTP 抓取器。
+今天让程序真正联上网络。requests 是你访问一切 HTTP 接口的主力——第05周调国产大模型 API、RAG 抓语料,底层都是它。你已用 axios/fetch 九年,重点是搞清 Python 的写法差异(同步阻塞、显式超时、`.json()` 自动解析、异常靠 except 而非 Promise.catch)。产出:一个健壮的 HTTP 抓取器。
 
 💡 JS开发者速读:`requests.get(url)` ≈ `axios.get(url)`,但**默认同步阻塞**(不像 fetch 返回 Promise);`r.status_code` ≈ `res.status`;`r.json()` ≈ `await res.json()`(requests 直接返回 dict,无需 await);`r.headers` ≈ `res.headers`;超时用 `timeout=` 参数(fetch 需 AbortController,requests 内建)。最大差异:错误处理走 `try/except requests.exceptions.X`,而不是 `.catch()`;非 2xx 状态码 requests **不会自动抛异常**(需手动 `raise_for_status()`),这点和 axios 不同(axios 4xx/5xx 会 reject)。
 
@@ -276,7 +276,7 @@ print("切分:", re.split(r"[\s,]+", text))               # 按空白/逗号切
 
 ## Day25(周四,7h)· 类型提示 typing:Optional / List / Dict / Callable
 
-今天给 Python 补上你熟悉的"类型感"。作为写了十年 TS 的人,这天最轻松——但要抓住关键差异:Python 类型提示**运行时不强制**(只是注解,解释器不报错),靠 mypy/IDE 做静态检查;而 TS 是编译期强制。typing 是第13周 FastAPI/Pydantic 的直接前置(Pydantic 靠类型注解做参数校验与序列化)。产出:一组带完整类型标注的数据处理函数。
+今天给 Python 补上你熟悉的"类型感"。作为写了九年 TS 的人,这天最轻松——但要抓住关键差异:Python 类型提示**运行时不强制**(只是注解,解释器不报错),靠 mypy/IDE 做静态检查;而 TS 是编译期强制。typing 是第13周 FastAPI/Pydantic 的直接前置(Pydantic 靠类型注解做参数校验与序列化)。产出:一组带完整类型标注的数据处理函数。
 
 💡 JS开发者速读:语法几乎是你 TS 经验的平移——`def f(x: int) -> str` ≈ `function f(x: number): string`;`List[int]` ≈ `number[]`(或 `Array<number>`);`Dict[str, int]` ≈ `Record<string, number>`;`Optional[str]` ≈ `string | null`(可能是 None);`Callable[[int], int]` ≈ `(x: number) => number`。**最大差异**:Python 类型提示纯注解、运行时不校验(传错类型也不会崩,除非你手动检查),TS 编译期就拦截;且 Python 需 `from typing import ...`(3.9+ 也可直接用 `list[int]`,本周统一用 typing 写法)。
 
@@ -357,7 +357,7 @@ print(total([1, 2, 3]), find({"n": "Li"}, "n"), twice(lambda v: v + 1, 5))
 
 ## Day26(周五,7h)· asyncio:async / await / 事件循环
 
-今天迈出高并发的第一步。asyncio 是第06周流式 Streaming、第13周 FastAPI 异步接口的底层模型——AI 服务大量时间在等网络 IO,异步能让"等待"不浪费 CPU。你有 JS async/await 十年经验,心智模型直接迁移,重点是 Python 的差异:协程需**显式启动事件循环**(asyncio.run),`await` 只能用在 async def 内,sleep 要用 `asyncio.sleep` 而非阻塞的 time.sleep。产出:一个协程执行顺序演示器。
+今天迈出高并发的第一步。asyncio 是第06周流式 Streaming、第13周 FastAPI 异步接口的底层模型——AI 服务大量时间在等网络 IO,异步能让"等待"不浪费 CPU。你有 JS async/await 九年经验,心智模型直接迁移,重点是 Python 的差异:协程需**显式启动事件循环**(asyncio.run),`await` 只能用在 async def 内,sleep 要用 `asyncio.sleep` 而非阻塞的 time.sleep。产出:一个协程执行顺序演示器。
 
 💡 JS开发者速读:`async def` ≈ `async function`;`await x` ≈ `await x`;协程不 await 就"不执行"(和 JS 调用 async 函数返回 Promise 类似,但 Python 是返回 coroutine 对象,不 await 根本不跑)。核心差异:JS 事件循环是**运行时内建**的,你直接调 async 函数即可;Python 必须 `asyncio.run(main())` **手动启动**事件循环。另一个坑:JS `setTimeout` 不阻塞,Python 的 `time.sleep` 会**阻塞整个循环**,协程里必须用 `await asyncio.sleep()`。并发编排 `asyncio.gather` ≈ `Promise.all`(本日正式教,作顺序vs并发的对照载体;更细的 create_task/Task 对象调度属【超前】)。
 

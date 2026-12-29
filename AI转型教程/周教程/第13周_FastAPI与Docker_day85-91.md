@@ -31,7 +31,7 @@ AI 应用线:大模型 API 调用/**环境变量读 key(零硬编码)**/Prompt �
 
 ## Day85(周一,7h)· FastAPI 基础:路由 / 请求响应 / Pydantic 模型
 
-今天正式进入 AI 应用后端。你写了十年前端,一直消费别人的 API;从今天起你自己写 API。FastAPI 对你异常友好——它像 Express/Koa 一样用路由,但内建了 Pydantic 类型校验(≈ zod)与自动 OpenAPI 文档(≈ Swagger,你团队的 TS 类型契约在这里自动生成)。产出:一个带 Pydantic 请求/响应模型的最小 FastAPI 服务。
+今天正式进入 AI 应用后端。你写了九年前端,一直消费别人的 API;从今天起你自己写 API。FastAPI 对你异常友好——它像 Express/Koa 一样用路由,但内建了 Pydantic 类型校验(≈ zod)与自动 OpenAPI 文档(≈ Swagger,你团队的 TS 类型契约在这里自动生成)。产出:一个带 Pydantic 请求/响应模型的最小 FastAPI 服务。
 
 💡 JS开发者速读:心智模型高度可迁移——`@app.get("/")` ≈ Express `app.get("/", handler)`;Pydantic 的 `BaseModel` ≈ zod schema / TS interface,**但会自动校验请求体并返回 422**(Express 要手写校验);函数参数写类型注解即自动解析 query/body(≈ 装饰器注入,TS 里没有这么自动的);最大差异:FastAPI 靠**装饰器 + 类型注解**驱动,而不是链式中间件;启动用 `uvicorn main:app`(≈ nodemon/node 起服务)。
 

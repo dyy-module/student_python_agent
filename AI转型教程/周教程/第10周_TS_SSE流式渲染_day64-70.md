@@ -1,6 +1,6 @@
 # 第10周 · TS SSE + 流式渲染 + 打字机效果(阶段4前端线开始)
 
-> 与主计划的差异说明:本周严格对应修订版路线图「阶段4前段」(17周映射第10周),是前端线的开始。经过前九周的 Python 全栈 + 大模型 API/RAG/Agent 打底,本周回到你的主场——用 10 年 JS/TS/React 经验做"AI 流式集成",落地主计划反复强调的差异化定位「前端×LLM 交互层」。主题为 TS SSE(EventSource/fetch 流类型化接收)、流式渲染(流式 Markdown 增量渲染 / 中断控制)、打字机效果(逐字/逐块),与 reference 日程表第10周首教项完全一致。本周以浏览器原生 SSE/fetch 流为主,Vercel AI SDK / LangChain.js 第11周才正式教(本周仅【超前】识别)。诚实标注(单一事实源):据主计划,Vercel AI SDK/LangChain.js 的"前端护城河"暂无权威 JD 佐证,列为自选加分,不作为既定事实。闸门为 day70 周检测(流式 demo 三要素可演示)。
+> 与主计划的差异说明:本周严格对应修订版路线图「阶段4前段」(17周映射第10周),是前端线的开始。经过前九周的 Python 全栈 + 大模型 API/RAG/Agent 打底,本周回到你的主场——用 9 年 JS/TS/React 经验做"AI 流式集成",落地主计划反复强调的差异化定位「前端×LLM 交互层」。主题为 TS SSE(EventSource/fetch 流类型化接收)、流式渲染(流式 Markdown 增量渲染 / 中断控制)、打字机效果(逐字/逐块),与 reference 日程表第10周首教项完全一致。本周以浏览器原生 SSE/fetch 流为主,Vercel AI SDK / LangChain.js 第11周才正式教(本周仅【超前】识别)。诚实标注(单一事实源):据主计划,Vercel AI SDK/LangChain.js 的"前端护城河"暂无权威 JD 佐证,列为自选加分,不作为既定事实。闸门为 day70 周检测(流式 demo 三要素可演示)。
 > 变更记录:首版(基于2026市场修订版生成)。
 > 变更记录:2026-12-27(第06周对账连带,闸门时限口径修订):周检测/闸门 45 分钟硬线措辞统一改为「通过线≤90min;45min 为熟练参考线」(对齐 00_验证规则与里程碑表 2026-12-27 修订);知识点排期未变。
 > 本周产物约定:固定产物置于 学习产物/第10周/dayN/<文件名>.tsx 或 .ts;跟练统一命名 extra_*.tsx / extra_*.ts 放入 学习产物/第10周/dayN/extra/ 子目录,严禁混放;每日笔记为同目录 index.md。
@@ -20,7 +20,7 @@
 
 Python 全栈(基础语法/控制流/数据结构、函数与模块、OOP、文件读写、异常全体系、venv/pip/requirements、requests、正则 re、typing、asyncio);大模型 API 调用、环境变量读 key、Chat API、Prompt 工程、JSON Mode 结构化输出、流式 Streaming、Function Calling、多轮上下文;LangChain/LCEL、向量数据库(Chroma/Milvus/Faiss)、RAG 全链路(加载→切分→向量化→检索→生成)、Dify/Coze 入门;引用标注、rerank 重排、RAG 评测方法(命中率/召回);Agent、Tool、Memory、ReAct、LangGraph 入门、MCP(认知)。
 
-既有前端能力(10 年 JS/TS/React,熟悉 Webpack/RN):本周以"语法映射式"加速——不重讲 JS/TS/React 基础(组件、hooks、状态、TypeScript 类型系统、Promise/async-await、fetch、EventSource 你已熟练),只讲这些既有能力如何对接"AI 流式集成"这一新场景。
+既有前端能力(9 年 JS/TS/React,熟悉 Webpack/RN):本周以"语法映射式"加速——不重讲 JS/TS/React 基础(组件、hooks、状态、TypeScript 类型系统、Promise/async-await、fetch、EventSource 你已熟练),只讲这些既有能力如何对接"AI 流式集成"这一新场景。
 
 本周新增(首教):TS SSE(EventSource / fetch 流的类型化接收)、流式渲染(流式 Markdown 增量渲染 / 中断控制)、打字机效果(逐字/逐块渲染)。
 
@@ -568,7 +568,7 @@ export default function StreamChatDemo() {
 
 ## 周尾附录:完整知识点累计清单(截至第10周day70)
 
-第01-09周(已有):Python 全栈(基础语法/控制流/数据结构、函数与模块、OOP、文件读写、异常全体系、venv/pip/requirements、requests、正则 re、typing、asyncio);大模型 API 调用、环境变量读 key、Chat API、Prompt 工程、JSON Mode、流式 Streaming、Function Calling、多轮上下文;LangChain/LCEL、向量数据库(Chroma/Milvus/Faiss)、RAG 全链路、Dify/Coze 入门;引用标注、rerank 重排、RAG 评测方法;Agent、Tool、Memory、ReAct、LangGraph 入门、MCP(认知)。既有前端能力:10 年 JS/TS/React(组件/hooks/状态/类型系统/fetch/EventSource/Webpack/RN)。
+第01-09周(已有):Python 全栈(基础语法/控制流/数据结构、函数与模块、OOP、文件读写、异常全体系、venv/pip/requirements、requests、正则 re、typing、asyncio);大模型 API 调用、环境变量读 key、Chat API、Prompt 工程、JSON Mode、流式 Streaming、Function Calling、多轮上下文;LangChain/LCEL、向量数据库(Chroma/Milvus/Faiss)、RAG 全链路、Dify/Coze 入门;引用标注、rerank 重排、RAG 评测方法;Agent、Tool、Memory、ReAct、LangGraph 入门、MCP(认知)。既有前端能力:9 年 JS/TS/React(组件/hooks/状态/类型系统/fetch/EventSource/Webpack/RN)。
 
 第10周(本周新增):
 

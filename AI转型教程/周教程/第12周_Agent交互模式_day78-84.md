@@ -18,7 +18,7 @@
 
 ## 前置知识点闭包(截至第11周已学)
 
-Python 全基础(类型/控制流/函数/推导式)、OOP/文件/异常全体系、venv/pip/requirements.txt、requests/re/typing/asyncio;大模型 API、环境变量读 key、Prompt 工程、JSON Mode、流式 Streaming、Function Calling、多轮上下文;LangChain/LCEL、向量数据库、RAG 全链路、Dify/Coze;引用标注、rerank、RAG 评测;**Agent(ReAct:规划→调用→观察→循环)、Tool(工具定义/注册/schema)、Memory(对话/实体记忆)、LangGraph 入门(StateGraph/节点/边/条件路由)、MCP(认知级)**。前端线:**TS SSE、EventSource/fetch 流、打字机效果、流式 Markdown 渲染、中断控制、Vercel AI SDK(useChat)、LangChain.js、工具调用可视化、会话状态管理**。既有前端能力(10 年 JS/TS/React):组件/props/插槽、hooks(useState/useEffect/useReducer/useRef)、事件处理、条件与列表渲染、状态管理、Webpack/RN、TS 类型系统(联合/接口/泛型/类型收窄)。
+Python 全基础(类型/控制流/函数/推导式)、OOP/文件/异常全体系、venv/pip/requirements.txt、requests/re/typing/asyncio;大模型 API、环境变量读 key、Prompt 工程、JSON Mode、流式 Streaming、Function Calling、多轮上下文;LangChain/LCEL、向量数据库、RAG 全链路、Dify/Coze;引用标注、rerank、RAG 评测;**Agent(ReAct:规划→调用→观察→循环)、Tool(工具定义/注册/schema)、Memory(对话/实体记忆)、LangGraph 入门(StateGraph/节点/边/条件路由)、MCP(认知级)**。前端线:**TS SSE、EventSource/fetch 流、打字机效果、流式 Markdown 渲染、中断控制、Vercel AI SDK(useChat)、LangChain.js、工具调用可视化、会话状态管理**。既有前端能力(9 年 JS/TS/React):组件/props/插槽、hooks(useState/useEffect/useReducer/useRef)、事件处理、条件与列表渲染、状态管理、Webpack/RN、TS 类型系统(联合/接口/泛型/类型收窄)。
 
 本周新增(首教,与 reference 日程表第12周一致):Agent 交互模式(前端呈现"规划→调用→观察→结果"的执行轨迹,用可辨识类型建模并渲染)、React 流式对话组件(组件库级完整封装:消息/流式文本/工具卡片/对话容器,可复用可定制)。
 【超前】预警:生成式 UI(把模型返回的 JSON 动态渲染为表单/图表/卡片)为【超前·加分·选做】,骨架列为差异化项目加分项但非日程表首教点,本周不强制;XState 级复杂状态机编排、React Server Components 服务端流式渲染本周不深入,若产物涉及一律标【超前】(见 Day83)。
@@ -461,7 +461,7 @@ export function AgentTracePanel({ trace }: { trace: TraceNode[] }) {
 
 今天是项目日,把整周五天的成果拧成一个能当场演示的完整作品:流式对话收发 + 中断 + Agent 执行轨迹时间线 + 工具调用卡片。这就是差异化项目「Agent 执行可视化面板」的可演示形态,也是 day84 阶段4闸门的直接预演、项目2「营销活动配置 Copilot」的组件底座。产出:整合面板 AgentChatPanel.tsx。
 
-💡 前端开发者速读:整合 ≈ 你熟悉的"容器组件编排若干展示组件"——StreamChat 管收发、AgentTracePanel 管轨迹、ToolCallCard 管工具卡,容器只负责状态编排与数据流(把 onToolCall 的结果塞进 trace);这套"容器 + 展示组件"分层你写了十年,难点只在把流式/中断/轨迹三条数据流接顺。
+💡 前端开发者速读:整合 ≈ 你熟悉的"容器组件编排若干展示组件"——StreamChat 管收发、AgentTracePanel 管轨迹、ToolCallCard 管工具卡,容器只负责状态编排与数据流(把 onToolCall 的结果塞进 trace);这套"容器 + 展示组件"分层你写了九年,难点只在把流式/中断/轨迹三条数据流接顺。
 
 ### 学习内容(综合复用,无全新理论)
 

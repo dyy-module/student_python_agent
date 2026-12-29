@@ -4,7 +4,7 @@
 1. 目标导向:每模块必须回答"对拿 AI Agent/AI应用 offer 有什么直接作用",无关内容不排期。
 2. 颗粒度:精确到天;时间分配按主计划执行规范(每日7h:技术5h+英语0.5h+输出1h+复盘0.5h;各 day 教程内再细分学习/练习/笔记)。
 3. 教材要求:优先免费中文(廖雪峰、B站优质系统课、官方中文文档、菜鸟教程),给具体可访问 URL;英文只作翻译后补充。
-4. 优势利用:利用 10 年 JS/TS 做"语法映射式"教学(讲差异而非讲基础),已掌握概念加速跳过。
+4. 优势利用:利用 9 年 JS/TS 做"语法映射式"教学(讲差异而非讲基础),已掌握概念加速跳过。
 5. 评测机制:每周日设检测点,给限时任务+明确通过标准+未通过补救方案。
 6. 项目驱动:产出 ≥3 个可写简历的开源项目(商品知识库导购问答、营销活动配置Copilot、电商素材优化微工具)。
 7. 求职同步:第5周末启动投递准备(简历/GitHub Profile/博客/面试题库)。
@@ -24,7 +24,7 @@
 - 第04周(day22-28):venv/pip/requirements.txt、requests(Day22 第三方库解禁点)、正则 re、类型提示 typing、asyncio(含 gather,v1.6/2026-11-07 起正式教;create_task/Task 对象调度仍超前)。
 - 第05周(day29-35):大模型 SDK、环境变量读 key、Chat API、Prompt 工程、结构化输出 JSON Mode(key 零硬编码)。
 - 第06周(day36-42):流式 Streaming、Function Calling。
-- 第07周(day43-49):LangChain、LCEL、向量数据库、RAG 全链路、Dify/Coze 入门。
+- 第07周(day43-49):LangChain、LCEL、向量数据库、RAG 全链路、Dify/Coze 入门;内置聚合 sum(day44 增补·实战必需,extra 求平均片段长度用,与 len 同族;2026-12-28 登记)。
 - 第08周(day50-56):引用标注、重排 rerank、RAG 评测方法。
 - 第09周(day57-63):Agent、Tool、Memory、LangGraph 入门、MCP(认知)。
 - 第10周(day64-70):TS SSE、流式渲染、打字机效果(前端线开始)。
@@ -169,6 +169,7 @@
   - 17.2 requests `third-party-modules/requests/index.html`:✅真讲 get/params/status_code/text/json()/headers/post/data=/json=/**timeout**(2026-10-28 day23 检测重测订正:旧注记"timeout 未展开"不实,该页末尾有 `timeout=2.5` 示例);⚠**raise_for_status 与完整异常体系该页未讲**→正式出处=requests 官方英文 quickstart `requests.readthedocs.io/en/stable/user/quickstart/`(实测 200,含 Timeout/ConnectionError/HTTPError/RequestException);**中文 zh-cn readthedocs 路径实测 404**(骨架原列链接已同日回写)→维持搜索词口径
   - typing:廖雪峰**无独立小节**(函数章不讲类型提示;2026-11-05 day25 复核维持,当日站点正文抓取为空体→疑似存活·需人工确认)→主锚点=官方 `library/typing.html`(2026-11-05 实测 200,grep 到 Optional[X]≡X|None、Callable[[int],str]、Union 词条;属参考工具页应"按需检索勿通读");**"运行时不强制"概念锚点=官方教程 `tutorial/controlflow.html` 4.9.8 函数注解**(实测正文真讲"注解存入 __annotations__、对函数其他部分没有影响";注:errors.html/appendix.html 两页实测均无注解内容,勿误引)
 - GitHub REST 搜索接口(day28 extra_api_compare 锚点,2026-12-14 实测):接口 https://api.github.com/search/repositories 返回 200 真实 JSON,items[].full_name/stargazers_count/description 均在文(description 可为 null);参数与字段文档 https://docs.github.com/zh/rest/search/search (200,覆盖 GET /search/repositories、q/per_page);无需 key、有限流,异常分支兜底即不崩。另:廖 17.2 requests 页 2026-12-14 复测正文可抓,params/status_code/.json()/timeout 真讲(v1.2 结论维持)。
+- 第07周 Day44 文档加载/切分锚点覆盖性实测(2026-12-28,均抓正文/目录核验):①尚硅谷 atguigu.com/video/346 目录核实 80_Txt加载/81_PDF+CSV/82_JSON/83_HTML+Markdown+目录、84_为什么切分/86_Character/87_Recursive/88_Token/89_SemanticChunker(依赖 embedding,Day45)/90_其它——本地 txt/md 加载的真出处仅 80/83 集视频;②splitters 集成页 https://docs.langchain.com/oss/python/integrations/splitters/index.md 真讲 RecursiveCharacterTextSplitter/chunk_size/chunk_overlap/split_text/pip install langchain-text-splitters;同页 token/结构类(Markdown/HTML/JSON/code)子页属进阶勿顺翻;③chunking 页 https://docs.langchain.com/oss/python/langchain/chunking.md 真讲为何切分+大小 chunk 权衡表+overlap 调参+Recursive 默认推荐;页内 LangSmith RAG 评测链接属第08周;④Datawhale C4/2 文档加载页真讲 loader.load() 与 Document.page_content/metadata(§1.2),但**只讲 PyPDFLoader(PDF)/GenericLoader+Whisper(YouTube)/WebBaseLoader(网页),不讲本地 txt/md**;PyPDFLoader/TextLoader 均属已停维护 langchain-community;⑤C4/3 文档分割页真讲两类切分器对比与 chunk_size/chunk_overlap/length_function 等 4 参数(import 为旧路径 langchain.text_splitter);⑥新增 loader 接口概念锚点 https://docs.langchain.com/oss/python/integrations/document_loaders/index.md (200,真讲 BaseLoader/load()/lazy_load();页内明确 TextLoader/JSONLoader/PyPDFLoader 属 langchain-community "should no longer be used"——教学体验可用 TextLoader,产物主路线推荐 open/with)。
 
 ## 八、教材覆盖度核验法(功能1 核心防漏机制)
 > 教训原型:第03周 day15 将 type()/isinstance() 列为首教知识点并写进产物硬要求,但当时三条教材链接(廖雪峰书根目录、官方 9. 类、菜鸟 python3-object.html)**无一真正讲到该点**——“页面能打开”不等于“页面教了这个知识点”。后续两轮又暴露同一家族的信息架构缺陷(三无项/矛盾信号/相邻页越界/冗余重列),汇总为第九节清单。

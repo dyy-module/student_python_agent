@@ -17,7 +17,7 @@
 
 - 主题:让大模型应用「边生成边输出」、并能「回头调用你的本地函数」——即流式 Streaming 与 Function Calling 两大阶段2核心能力。
 - 为什么对拿offer有用:Streaming 是 AI 应用体验的核心(打字机式逐字输出、首字延迟),第10周前端流式渲染(ReadableStream/SSE)直接复用、第13周 FastAPI SSE 服务化再深化;Function Calling 是 Agent/工具调用的基石,锚定第07周 RAG(把检索封装成工具)、第09周 Agent(Tool 编排/ReAct)、第12周工具调用可视化。两者是 JD 高频「大模型接入/Agent 开发/智能体」的直接考点,也是你「前端×LLM 交互层」差异化叙事的底层原理。
-- 教材使用策略:三家官方中文文档(DeepSeek / 阿里云百炼 / 智谱 GLM)的流式与 Function Calling 专页为主(60%)+ 廖雪峰生成器与菜鸟语法速查(25%)+ 官方文档英文段与中文搜索词补漏(15%)。全程用 10 年 JS/TS 经验做映射式理解:Streaming≈ReadableStream/SSE/EventSource、逐块 yield≈JS 生成器/for-await、工具 schema≈TS 类型定义、Function Calling≈模型回调你注册的函数。
+- 教材使用策略:三家官方中文文档(DeepSeek / 阿里云百炼 / 智谱 GLM)的流式与 Function Calling 专页为主(60%)+ 廖雪峰生成器与菜鸟语法速查(25%)+ 官方文档英文段与中文搜索词补漏(15%)。全程用 9 年 JS/TS 经验做映射式理解:Streaming≈ReadableStream/SSE/EventSource、逐块 yield≈JS 生成器/for-await、工具 schema≈TS 类型定义、Function Calling≈模型回调你注册的函数。
 - 本周结束时应能做到:
   1. 用 `stream=True` 逐块接收并拼接大模型流式响应,读懂 delta、finish_reason 与结束标志。
   2. 用生成器(yield)封装流,实现逐字打印与中途中断,理解「消费方驱动」的惰性求值。

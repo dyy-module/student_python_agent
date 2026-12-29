@@ -590,4 +590,4 @@ print("返回工具清单:", json.dumps(response, ensure_ascii=False))
 - MCP(认知级):MCP 是什么、解决什么问题(M×N→统一协议,类比 LSP)、Client/Server/tools 角色、tools/list 发现、与 Function Calling 的关系、生态现状
 - 【超前】识别项(不要求掌握):多智能体协作、子图/并行分支/人工审核中断(interrupt)、向量长期记忆持久化、MCP 动手实现(真实 SDK/协议握手)
 
-下周预告(第10周day64-70):进入阶段4前端线——TS SSE、EventSource/fetch 流、流式渲染、打字机效果、流式 Markdown、中断控制(充分发挥你 10 年 JS/TS/React 优势);周末闸门:流式 demo 三要素(打字机 + 流式 Markdown + 中断)可演示。同步启动"前端×LLM 交互层"差异化叙事整理,把本周 Agent 执行轨迹接到前端可视化面板。
+下周预告(第10周day64-70):进入阶段4前端线——TS SSE、EventSource/fetch 流、流式渲染、打字机效果、流式 Markdown、中断控制(充分发挥你 9 年 JS/TS/React 优势);周末闸门:流式 demo 三要素(打字机 + 流式 Markdown + 中断)可演示。同步启动"前端×LLM 交互层"差异化叙事整理,把本周 Agent 执行轨迹接到前端可视化面板。

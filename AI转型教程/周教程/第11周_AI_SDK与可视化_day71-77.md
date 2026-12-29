@@ -1,6 +1,6 @@
 # 第11周 · Vercel AI SDK + LangChain.js + 工具调用可视化
 
-> 与主计划的差异说明:本周对应修订版路线图「阶段4中段」(17周映射第11周,day71-77)。在第10周手写 SSE/流式渲染的基础上,改用成熟 SDK(Vercel AI SDK / LangChain.js)大幅简化流式对话前端工程,并做出工具调用可视化,直接支撑差异化项目「Agent 执行可视化面板」。据主计划:Vercel AI SDK / LangChain.js 的「前端护城河」定位属**自选加分项、暂无权威 JD 佐证**,主叙事仍是「懂业务能交付」(10年前端 + 即时零售商品/营销域 + AI 应用落地),不夸大为求职硬通货。阶段4无可信中文视频直出,教材一律用官方文档 + 中文搜索词,严禁编造 BV 号。前端不硬编码 key,一律经服务端 route handler / 代理(第13周 FastAPI 或 Next API route)注入。产物为 .tsx/.ts,由学习者盲写,AI 不代写。闸门为 day77 周检测(组件接入真实后端流式可用),阶段4闸门在 day84。
+> 与主计划的差异说明:本周对应修订版路线图「阶段4中段」(17周映射第11周,day71-77)。在第10周手写 SSE/流式渲染的基础上,改用成熟 SDK(Vercel AI SDK / LangChain.js)大幅简化流式对话前端工程,并做出工具调用可视化,直接支撑差异化项目「Agent 执行可视化面板」。据主计划:Vercel AI SDK / LangChain.js 的「前端护城河」定位属**自选加分项、暂无权威 JD 佐证**,主叙事仍是「懂业务能交付」(9年前端 + 即时零售商品/营销域 + AI 应用落地),不夸大为求职硬通货。阶段4无可信中文视频直出,教材一律用官方文档 + 中文搜索词,严禁编造 BV 号。前端不硬编码 key,一律经服务端 route handler / 代理(第13周 FastAPI 或 Next API route)注入。产物为 .tsx/.ts,由学习者盲写,AI 不代写。闸门为 day77 周检测(组件接入真实后端流式可用),阶段4闸门在 day84。
 > 变更记录:首版(基于2026市场修订版生成)。
 > 变更记录:2026-12-27(第06周对账连带,闸门时限口径修订):周检测/闸门 45 分钟硬线措辞统一改为「通过线≤90min;45min 为熟练参考线」(对齐 00_验证规则与里程碑表 2026-12-27 修订);知识点排期未变。
 > 本周产物约定:固定产物置于 学习产物/第11周/dayN/<文件名>.tsx|.ts;跟练统一命名 extra_*.tsx / extra_*.ts 放入 学习产物/第11周/dayN/extra/ 子目录,严禁混放;每日笔记为同目录 index.md。
@@ -18,7 +18,7 @@
 
 ## 前置知识点闭包(截至第10周已学,本周可直接用)
 
-Python 全基础与工程技能(语法/函数模块闭包/OOP/文件/异常/venv/requests/re/typing/asyncio)、大模型 API 调用/Prompt/JSON Mode/流式 Streaming/Function Calling、LangChain/LCEL/向量库/RAG 全链路/Dify-Coze、引用标注/rerank/RAG 评测、Agent/Tool/Memory/LangGraph/MCP 认知;前端线(第10周已学):TS SSE、EventSource/fetch 流、打字机效果、流式 Markdown 渲染、中断控制、自定义流式对话 hook 与 demo。既有前端能力(10 年 JS/TS/React,语法映射式加速,不重讲基础):组件化、hooks/状态管理(useState/useReducer/context)、TS 类型系统(联合类型/泛型/类型收窄)、fetch/async、列表与条件渲染、BFF/网关调用模式。
+Python 全基础与工程技能(语法/函数模块闭包/OOP/文件/异常/venv/requests/re/typing/asyncio)、大模型 API 调用/Prompt/JSON Mode/流式 Streaming/Function Calling、LangChain/LCEL/向量库/RAG 全链路/Dify-Coze、引用标注/rerank/RAG 评测、Agent/Tool/Memory/LangGraph/MCP 认知;前端线(第10周已学):TS SSE、EventSource/fetch 流、打字机效果、流式 Markdown 渲染、中断控制、自定义流式对话 hook 与 demo。既有前端能力(9 年 JS/TS/React,语法映射式加速,不重讲基础):组件化、hooks/状态管理(useState/useReducer/context)、TS 类型系统(联合类型/泛型/类型收窄)、fetch/async、列表与条件渲染、BFF/网关调用模式。
 
 本周新增(首教):Vercel AI SDK(useChat/useCompletion/streamText)、LangChain.js、工具调用可视化(前端渲染 tool call 过程与结果)。
 【超前】预警:Agent 交互模式(规划/调用/观察/结果)、React 流式对话组件库级、生成式UI(JSON→动态渲染)属第12周内容,其中生成式UI 为【超前·加分】;本周不作正式教学,若产物需要仅以【超前】最小片段出现并标注(见 Day74/Day75)。
@@ -357,7 +357,7 @@ function ToolCallCard({ tc }: { tc: ToolCall }) {
 
 ## Day75(周五,7h)· 消息组件与状态管理
 
-今天把零散能力收拢成"像样的对话应用":组件化拆分消息、管理会话状态。一个真实对话产品要支持多会话切换、历史保持、流式增量高效更新——这些都是你 10 年 React 状态管理的老本行,只是数据模型换成了"消息 + 工具调用"。产出:MessageList.tsx,组件化的消息列表 + 会话状态管理。
+今天把零散能力收拢成"像样的对话应用":组件化拆分消息、管理会话状态。一个真实对话产品要支持多会话切换、历史保持、流式增量高效更新——这些都是你 9 年 React 状态管理的老本行,只是数据模型换成了"消息 + 工具调用"。产出:MessageList.tsx,组件化的消息列表 + 会话状态管理。
 
 💡 前端开发者速读:消息组件化 ≈ 你拆 MessageBubble/MessageList/Composer 的日常;会话状态管理 ≈ useState/useReducer/context 你闭眼能写;消息 + 工具调用的联合类型 ≈ TS discriminated union(按 role 收窄);流式增量 append 到最后一条 assistant ≈ 你处理"实时更新列表末项"的性能套路。
 
