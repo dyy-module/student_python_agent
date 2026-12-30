@@ -24,7 +24,7 @@
 - 第04周(day22-28):venv/pip/requirements.txt、requests(Day22 第三方库解禁点)、正则 re、类型提示 typing、asyncio(含 gather,v1.6/2026-11-07 起正式教;create_task/Task 对象调度仍超前)。
 - 第05周(day29-35):大模型 SDK、环境变量读 key、Chat API、Prompt 工程、结构化输出 JSON Mode(key 零硬编码)。
 - 第06周(day36-42):流式 Streaming、Function Calling。
-- 第07周(day43-49):LangChain、LCEL、向量数据库、RAG 全链路、Dify/Coze 入门;内置聚合 sum(day44 增补·实战必需,extra 求平均片段长度用,与 len 同族;2026-12-28 登记)。
+- 第07周(day43-49):LangChain、LCEL、向量数据库、RAG 全链路、Dify/Coze 入门;内置聚合 sum(2026-12-28 曾登记"day44 增补";2026-12-30 day44 复验订正:day25 typed_stats.py 求平均/day27/day36/message_history 早已使用,属往期已学旧点,验收不得按当日新知要求自检②回填;教程"day44 增补"字面留周日对账批量订正)。
 - 第08周(day50-56):引用标注、重排 rerank、RAG 评测方法。
 - 第09周(day57-63):Agent、Tool、Memory、LangGraph 入门、MCP(认知)。
 - 第10周(day64-70):TS SSE、流式渲染、打字机效果(前端线开始)。

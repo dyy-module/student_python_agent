@@ -20,7 +20,8 @@ dependencies = [
     "pydantic>=2.14.3",
     "pydantic-settings>=2.16.4",
     "langchain>=1.71",
-    "langchain-openai>=1.8.11"
+    "langchain-openai>=1.8.11",
+    "langchain-text-splitters>=1.2.0"
 ]
 
 [tool.hatch.build.targets.wheel]
