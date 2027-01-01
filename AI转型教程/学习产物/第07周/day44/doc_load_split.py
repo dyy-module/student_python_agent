@@ -23,6 +23,7 @@ def main(path: Path):
     try:
         text_loader = MyTextLoader(path)
         text_document = text_loader.load()
+        print(f"正文document{text_document}")
 
         split_100 = RecursiveCharacterTextSplitter(
             chunk_size=100, chunk_overlap=10, add_start_index=True
@@ -34,6 +35,8 @@ def main(path: Path):
             print(f"chunk_100 首片：{chunk_100[0].page_content}")
             print(f"chunk_100 尾片：{chunk_100[-1].page_content}")
             print(f"chunk_100 片长 {[len(r.page_content) for r in chunk_100]}")
+        else:
+            print("chunk_100切片失败")
 
         split_200 = RecursiveCharacterTextSplitter(
             chunk_size=200, chunk_overlap=20, add_start_index=True
@@ -45,6 +48,8 @@ def main(path: Path):
             print(f"chunk_200 首片：{chunk_200[0].page_content}")
             print(f"chunk_200 尾片：{chunk_200[-1].page_content}")
             print(f"chunk_200 片长 {[len(r.page_content) for r in chunk_200]}")
+        else:
+            print("chunk_200切片失败")
     except FileNotFoundError as err:
         print(f"未找到文件{err}")
     except Exception as err:

@@ -6,7 +6,7 @@
 # 【教材·只读】同周教程 Day44「教材与章节」段指针,不重列 URL;⚠ 勿顺翻 Datawhale C4/4-6(Day45-47)
 # 【交检】python 跑通无报错;三组各 print 片段数与平均片段长度;平均用内置 sum()(day44 增补·实战必需,见教程跟练清单口径行);index.md 末两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)
 # 【加分可选】把调参结论记入 index.md;或加一组 overlap=0 对比相邻片段是否还有重叠
-# 【复验待修】(2026-12-30 复验)P1 split_test():补三组平均片段长度 print(题面硬要求;sum 属往期已学非新知);overlap=20 与注释观察值已修;②无需回填 sum
+# 【复验待修】(2026-12-31 终检)已销:平均片段长度三组已 print 且与注释观察值一致;余打磨不卡通过:P2 末组 print 标签误写 split_100(应为 split_200);index 自检②无内容写"无"
 # ================= 以下开始盲写(壳不得改动下方实现行) =================
 from myAgent.utils import MyTextLoader
 from pathlib import Path
@@ -51,7 +51,7 @@ def split_test(path: Path):
         split_200_chunk = split_200.split_documents(result_document)
         print("\n split_200:", len(split_200_chunk))
         # 14
-        print(f"split_100 平均长度{get_ave(split_200_chunk)}")
+        print(f"split_200 平均长度{get_ave(split_200_chunk)}")
         # 143.29
 
     except FileNotFoundError:

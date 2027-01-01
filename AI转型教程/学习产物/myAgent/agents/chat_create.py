@@ -4,7 +4,15 @@
 import logging
 from collections.abc import Callable
 from functools import wraps
-from typing import Concatenate, ParamSpec, Protocol, TypeVar
+from typing import (
+    Concatenate,
+    Literal,
+    NotRequired,
+    ParamSpec,
+    Protocol,
+    TypeVar,
+    Unpack,
+)
 
 from openai import (
     APIConnectionError,
@@ -14,10 +22,12 @@ from openai import (
     OpenAI,
     OpenAIError,
     RateLimitError,
+    Stream,
 )
-from openai.types.chat import ChatCompletion
+from openai.types import CreateEmbeddingResponse
+from openai.types.chat import ChatCompletion, ChatCompletionChunk
 from openai.types.chat import completion_create_params as ccp
-from typing_extensions import Unpack  # 3.10/3.11 走背库，3.12+ 等价于 typing.Unpack
+from openai.types.embedding_create_params import EmbeddingCreateParams
 
 from .client_create import client_create
 from .models_config import ModelName, get_model_config
@@ -38,6 +48,10 @@ class AskStreamParams(ccp.CompletionCreateParamsStreaming, total=False):
     model: str  # 同 AskCreateParams，放宽 Required
     stream: NotRequired[Literal[True]]  # 由封装层 setdefault("stream", True) 兜底
     # 说明：PEP 655 允许在子类里把继承来的 Required 键改写为 NotRequired
+
+
+class AskEmbeddingParams(EmbeddingCreateParams, total=False):
+    model: NotRequired[str]
 
 
 class ChatError(Exception):
@@ -132,3 +146,10 @@ class ChatClient:
         kwargs.setdefault("model", self.config.name)
         kwargs.setdefault("stream", True)
         return self.client.chat.completions.create(**kwargs)
+
+    @handle_openai_errors
+    def ask_embedding(
+        self, **kwargs: Unpack[AskEmbeddingParams]
+    ) -> CreateEmbeddingResponse:
+        kwargs.setdefault("model", self.config.name)
+        return self.client.embeddings.create(**kwargs)

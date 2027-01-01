@@ -6,6 +6,7 @@
 > 变更记录:v1.1(2026-12-24 第07周检测订正):①交检口径回填——Day43-48 index.md 产出行补"代码块纯 Python 可运行"与末两行自检,Day49 通过标准/对账同步;②6 个讲解代码块补"教学演示,非产物答案"标注;③逐日教材段补"⚠ 勿顺翻"与 dayN/beyond/ 口径;④锚点订正——Day43/47 模型封装补 LangChain 官方 ChatDeepSeek/ChatQwen 集成页与智谱 LangChain 集成页,Day45 embedding 换百炼「向量化」页,官方 LangChain 根链换章节级页,Datawhale 根链换章节直链,Day48 requests 中文 404 换英文 quickstart,Coze 标需人工确认;⑤教-用缺口回填——Day45 重复 id(DuplicateIDError)与持久化 PersistentClient、Day46 无相关内容需 distances 阈值、Day47 join 注释精确化与"明天周检测"改 Day49;⑥口径统一——Day47 model/embedding key 改条件式表述、Day49 对账标题步数、周头首教清单展开到 API 级、前置闭包/周尾累计清单补 issubclass/json.dumps/pathlib、周头产物约定补两行自检与 beyond/ 口径。知识点排期未变。
 > 变更记录:v1.2(2026-12-27 第06周对账连带,闸门时限口径修订):Day49 周检测任务行/通过标准/补救方案及周头「本周结束时应能做到」里的 45 分钟硬线措辞,统一改为「通过线≤90min;45min 为熟练参考线」(对齐 00_验证规则与里程碑表 2026-12-27 修订);知识点排期未变。
 > 变更记录:v1.3(2026-12-28 day44 检测订正):①锚点加注——Datawhale C4/2 真讲 loader.load() 与 Document 结构,但只讲 PDF/YouTube音频/网页加载、不讲本地 txt/md;本地 txt/md 加载真出处=主教材 80/83 集(TextLoader 属 langchain-community,官方已标停维护,仅作教学体验,产物主路线推荐已学 open/with);补官方 Document loader 集成页(load()/lazy_load() 接口与停用注记,2026-12-28 实测 200)为 loader 概念锚点;②勿顺翻补全——主教材 88-90 集(SemanticChunker 依赖 Day45 embedding)、splitters 页 token/结构类切分器子页、chunking 页 LangSmith 评测链接(第08周);③产出补依赖动作——确认 langchain-text-splitters 在 venv 内并显式写入 requirements.txt(走 TextLoader 路线另装 langchain-community);④闭包补 sum——extra「平均片段长度」用内置 sum()(与 len 同族,day44 增补·实战必需),登记于周头首教清单、跟练口径行、验收表与周尾累计清单;⑤学习内容「Document/字符串片段」补 C4/2 §1.2 指针。除 sum 为 day44 增补项外,知识点排期未变。
+> 变更记录:v1.4(2026-12-31 day45 检测订正):①重复 id 口径改实测版——官方 Add Data 页 Behaviors 节明写重复 id 静默忽略、reference 参考页却写 ValueError、源码 errors.py 仍有 DuplicateIDError/IDAlreadyExistsError(均 ChromaError 直系子类,非 ValueError 子类),实际行为随所装版本而异,Day45 产出改为版本无关观察实验(二次 add 同一 id 观察实际行为+count 验证);②教-用缺口回填——学习内容补 get(include=...)/peek 取向量指针,产出补 chromadb 安装并登记 pyproject.toml 动作行;③锚点补全——新增 Add Data/Embedding Functions 页与 faiss.ai,getting-started 括注去 count(归 Manage Collections);④排期微调——Day45 主教材收窄为 91-94 集,95 集(多种检索方法)移入 Day46 教材段;⑤勿顺翻补挡 Chroma Cloud/CloudClient 与 C4/4 §3.2/§4(Day46 内容);⑥清单一致性——Day45 知识点清单/验收表补 get/peek、重复 id 实测与 PersistentClient(extra),验收表 key 零硬编码改条件式。知识点首教日排期未变。
 > 本周产物约定:固定产物置于 学习产物/第07周/dayN/<文件名>.py;跟练统一命名 extra_*.py 放入 学习产物/第07周/dayN/extra/ 子目录,严禁混放;每日笔记为同目录 index.md(代码块纯 Python 可运行,禁混 JS 语法;末两行自检:①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点);越界探索放 dayN/beyond/(放对目录即留痕,不计分不扣分)。
 
 ## 本周概览
@@ -24,7 +25,7 @@
 
 基础类型(int/float/str/bool/None)、print/input、f-string、控制流(if/elif/else、for/while/range/enumerate/break/continue)、字符串切片与方法、list/tuple/dict/set、推导式、切片进阶、生成器表达式、random、datetime;def/docstring、参数全体系(含 *args/**kwargs)、lambda、map/filter、模块与包、import、闭包、nonlocal、装饰器概念;OOP(class/__init__/self、继承/重写/super/多态、魔术方法、isinstance/type/issubclass)、文件读写(open/with/模式/encoding)、异常全体系(try/except/else/finally、raise、自定义异常);venv/pip/requirements.txt、requests、正则 re、类型提示 typing、asyncio;大模型 SDK 调用、环境变量读 key(零硬编码)、Chat API、Prompt 工程、结构化输出 JSON Mode、json.loads/json.dumps、pathlib(day29 增补);流式 Streaming、Function Calling、多轮上下文管理。
 
-本周新增(首教):**LangChain**(模型封装:国产大模型接入 ChatDeepSeek/ChatQwen/ChatOpenAI、ChatPromptTemplate 的 from_template/from_messages、输出解析器 StrOutputParser);**LCEL**(`|` 管道组合 Runnable、chain.invoke 一次跑完"填模板→模型→解析");**文档加载与切分**(Document Loader、langchain_text_splitters 的 RecursiveCharacterTextSplitter、chunk_size/chunk_overlap、Document 与片段结构;day44 增补内置聚合 sum,实战必需·extra 求平均片段长度用,与 len 同族);**向量数据库**(embedding 文本→向量、embedding 来源(Chroma 默认内置函数/国产 API)、Chroma 的 create_collection/add/count、query 检索返回结构 documents/distances/ids、相似度/距离、topK(n_results)、重复 id 的 DuplicateIDError、持久化 PersistentClient vs 内存客户端、Milvus/Faiss 定位认知);**RAG 全链路**(加载→切分→向量化→检索→拼 context→基于资料生成降低幻觉);**Dify/Coze 入门**(低代码搭 RAG 应用、创建知识库→发布获取 HTTP API→用 requests 调用)。
+本周新增(首教):**LangChain**(模型封装:国产大模型接入 ChatDeepSeek/ChatQwen/ChatOpenAI、ChatPromptTemplate 的 from_template/from_messages、输出解析器 StrOutputParser);**LCEL**(`|` 管道组合 Runnable、chain.invoke 一次跑完"填模板→模型→解析");**文档加载与切分**(Document Loader、langchain_text_splitters 的 RecursiveCharacterTextSplitter、chunk_size/chunk_overlap、Document 与片段结构;day44 增补内置聚合 sum,实战必需·extra 求平均片段长度用,与 len 同族);**向量数据库**(embedding 文本→向量、embedding 来源(Chroma 默认内置函数/国产 API)、Chroma 的 create_collection/add/count、get(include=...)/peek 取回记录与向量、query 检索返回结构 documents/distances/ids、相似度/距离、topK(n_results)、重复 id 行为随所装版本而异(旧版抛 DuplicateIDError,新版可能静默忽略或抛 ValueError,当日以实测为准)、持久化 PersistentClient vs 内存客户端、Milvus/Faiss 定位认知);**RAG 全链路**(加载→切分→向量化→检索→拼 context→基于资料生成降低幻觉);**Dify/Coze 入门**(低代码搭 RAG 应用、创建知识库→发布获取 HTTP API→用 requests 调用)。
 
 【超前】预警:重排 rerank、引用标注、RAG 评测方法(命中率/召回)第08周首教;Agent、Tool、Memory、ReAct、LangGraph、MCP 第09周首教;混合检索、Agentic RAG、生成式 UI 等本周均不深入。若本周产物偶尔触及相关概念,仅以【超前】最小片段出现并标注(见 Day48 引用雏形)。LangChain 官方文档站已 Agent 化(首页为 create_agent),其 agents/tools/middleware 及智谱「LangChain 集成」页的「高级功能(智能代理/自定义工具)」「对话记忆管理」同属第09周,教材段已逐日标注勿顺翻。
 
@@ -205,7 +206,8 @@ for i, c in enumerate(chunks):
 - embedding(向量化)是什么:文本→向量,语义相近则向量相近
 - embedding 模型的来源:Chroma 默认内置 embedding 函数(本地开源模型,无需 key)或国产 API(如百炼 text-embedding,api_key 用 os.environ 读)
 - 向量数据库三选一定位:Chroma(本地轻量,本周主用)/ Milvus(生产级)/ Faiss(库)
-- Chroma 基本操作:创建客户端(chromadb.Client() 内存版 / chromadb.PersistentClient(path=...) 持久化版)、create_collection、add(存文档+向量+id;重复 id 会抛 DuplicateIDError)、count
+- Chroma 基本操作:创建客户端(chromadb.Client() 内存版 / chromadb.PersistentClient(path=...) 持久化版)、create_collection、add(存文档+向量+id,每条唯一)、count
+- 取回已存记录与向量:get(include=...)/peek(Collection 参考页;用于观察向量维度)
 - 持久化 vs 内存库的区别(PersistentClient 落盘,重建客户端数据仍在;内存客户端进程结束即丢)
 
 ### 讲解
@@ -218,18 +220,18 @@ client = chromadb.Client()                 # 内存客户端(进程结束即丢)
 col = client.create_collection("kb")        # 建一个集合(≈ 建表)
 col.add(
     documents=["杭州是浙江省会", "西湖在杭州"],  # Chroma 自动生成 embedding
-    ids=["d1", "d2"],                        # 每条必须有唯一 id;重复 id 会抛 DuplicateIDError
+    ids=["d1", "d2"],                        # 每条必须有唯一 id;重复 id 行为随版本而异,当日实测(见教材段 Add Data 页)
 )
 print(col.count())                           # 已存入的向量条数
 ```
 
 ### 教材与章节
 
-- 主教材:尚硅谷 LangChain 从入门到实战(A级,旧课100集版)— 91-92 集(嵌入模型与向量化举例)、93-95 集(向量存储/数据存储/检索方法):https://www.bilibili.com/video/BV1ZppNzHEY4 (集号?p=N,如?p=93;2026-12-29 B站接口逐P核验;atguigu官网 https://www.atguigu.com/video/346/ 仅作目录速查)
-- 官方文档速查:Chroma Getting Started(Client/create_collection/add/query/count)https://docs.trychroma.com/docs/overview/getting-started ;Manage Collections(add/count/peek)https://docs.trychroma.com/docs/collections/manage-collections ;Python Client 参考(PersistentClient/EphemeralClient/create_collection)https://docs.trychroma.com/reference/python ;Collection 参考(add 的 DuplicateIDError、get/count/query)https://docs.trychroma.com/reference/python/collection ;Milvus 官方文档(生产级向量库,认知):https://milvus.io/docs/ ;检索词"Chroma 向量库 中文 教程"、"embedding 向量化 是什么"。
+- 主教材:尚硅谷 LangChain 从入门到实战(A级,旧课100集版)— 91-92 集(嵌入模型与向量化举例)、93-94 集(向量存储/数据存储):https://www.bilibili.com/video/BV1ZppNzHEY4?p=93 (集号?p=N;2026-12-29 B站接口逐P核验,2026-12-31 接口复核;95 集多种检索方法属 Day46;atguigu官网 https://www.atguigu.com/video/346/ 仅作目录速查)
+- 官方文档速查:Chroma Getting Started(Client/create_collection/add/query)https://docs.trychroma.com/docs/overview/getting-started ;Manage Collections(count/peek)https://docs.trychroma.com/docs/collections/manage-collections ;Add Data(重复 id 现行官方口径见 Behaviors 节,2026-12-31 实测)https://docs.trychroma.com/docs/collections/add-data ;Python Client 参考(PersistentClient/EphemeralClient/create_collection)https://docs.trychroma.com/reference/python ;Collection 参考(add/get(include)/count/query)https://docs.trychroma.com/reference/python/collection ;Embedding Functions(默认 all-MiniLM-L6-v2 本地运行、首次自动下载模型文件)https://docs.trychroma.com/docs/embeddings/embedding-functions ;Milvus 官方文档(生产级向量库,认知)https://milvus.io/docs/ ;Faiss 官方文档(向量相似检索库,定位认知)https://faiss.ai/ ;检索词"Chroma 向量库 中文 教程"、"embedding 向量化 是什么"。
 - 概念补充:Datawhale LLM 入门教程(A级)— C4/4 向量数据库与词向量 https://datawhalechina.github.io/llm-cookbook/C4/4.%20向量数据库与词向量%20Vectorstores%20and%20Embeddings.md (真讲 embeddings 概念与 chromadb 用法;示例为旧版 LangChain/OpenAI 写法)
 - embedding 模型接入(国产,api_key 环境变量):阿里云百炼「向量化」页 https://help.aliyun.com/zh/model-studio/embedding (OpenAI 兼容 / DashScope 调用、DASHSCOPE_API_KEY 环境变量、text-embedding 系列与维度)
-- ⚠ 勿顺翻:Chroma 页的 metadata where 过滤等属进阶,本周只读"建库/写入/计数/query";Datawhale C4/5 检索属明天(Day46)、C4/6 问答属 Day47;主教材 47-77 集属第09周(其中 47-59 旧Memory/65-77 AgentExecutor 过时勿看,第09周改指新课1.x)——想试请放 day45/beyond/
+- ⚠ 勿顺翻:Chroma 页的 metadata where 过滤、Chroma Cloud/CloudClient(商业托管服务,本周不涉)属进阶,本周只读"建库/写入/计数/query";Datawhale C4/5 检索属明天(Day46)、C4/6 问答属 Day47,本日 C4/4 只读至 §3.1(§3.2 相似性搜索与 §4 失败案例属 Day46);主教材 47-77 集属第09周(其中 47-59 旧Memory/65-77 AgentExecutor 过时勿看,第09周改指新课1.x)——想试请放 day45/beyond/
 
 ### 时间分配
 
@@ -244,12 +246,13 @@ print(col.count())                           # 已存入的向量条数
 ### 当日产出
 
 - [ ] 编写 学习产物/第07周/day45/vector_store_build.py:向量库建库与写入(≤120行)
+  - 在 venv 内 pip 安装 chromadb,并把依赖登记进 pyproject.toml(与 day43/44 同口径)
   - 复用 day44 切分得到的片段(可在程序内重新读文档并切分,或直接内置几条示例片段)
   - 用 Chroma 创建本地集合,把片段向量化后写入,每条分配唯一 id
   - 若 embedding 走国产模型 API,api_key 必须用 os.environ 读取,零硬编码
   - 输入:一组文档片段;输出:打印成功写入的条数、集合名称、以及其中一条片段的向量维度(如可取)
-  - 必须覆盖行为:写入前后用 count 对比、重复 id 的处理提示、每步有 print
-  - 所用知识点清单:embedding、向量数据库(Chroma)、create_collection/add/count、文档切分(承接 day44)、os.environ 读 key、for、enumerate、print、f-string
+  - 必须覆盖行为:写入前后用 count 对比、对同一 id 二次 add 观察并 print 实际行为(抛异常或静默忽略)并用 count 验证是否写入、每步有 print
+  - 所用知识点清单:embedding、向量数据库(Chroma)、create_collection/add/count、get(include)/peek 取向量维度、重复 id 实测、文档切分(承接 day44)、os.environ 读 key、for、enumerate、print、f-string;extra 另用 PersistentClient(持久化 vs 内存)
 - [ ] 补记 学习产物/第07周/day45/index.md:覆盖全部学习内容(代码块纯 Python 可运行,禁混 JS 语法);末两行自检(①我说不出出处的知识点,没有写"无";②学了但没落进任何行为的知识点)
 
 ### JS→Python对照笔记
@@ -268,10 +271,10 @@ print(col.count())                           # 已存入的向量条数
 
 | 学习内容 | 教材章节 | 当日产物 | 产物所用知识点 |
 | ---- | ---- | ---- | ---- |
-| embedding / Chroma 建库与存取 / 向量库定位 | 尚硅谷 LangChain-向量库;Chroma 官方文档 | vector_store_build.py | embedding、向量数据库(Chroma)、add/count、切分承接、os.environ 读 key、for、print |
+| embedding / Chroma 建库与存取 / 向量库定位 | 尚硅谷 LangChain-向量库;Chroma 官方文档 | vector_store_build.py | embedding、向量数据库(Chroma)、add/count、get/peek 取向量维度、重复 id 实测、切分承接、os.environ 读 key、for、print;extra 用 PersistentClient |
 
 【超前】标注集中区:本日无超前内容(混合检索/rerank 属第08周,今天只做单路向量存储)。
-硬约束复查:仅用 day45 闭包知识点 ✓ 第三方库合规(chromadb 在 venv 内、已写 requirements.txt)✓ key 零硬编码 ✓ ≤120行 ✓ extra 命名正确 ✓
+硬约束复查:仅用 day45 闭包知识点 ✓ 第三方库合规(chromadb 在 venv 内、已登记 pyproject.toml)✓ key 零硬编码(若 embedding 走 API)✓ ≤120行 ✓ extra 命名正确 ✓
 
 ---
 
@@ -305,7 +308,7 @@ print(res["ids"])                  # 命中片段的 id(明天做引用雏形用
 
 ### 教材与章节
 
-- 主教材:尚硅谷 LangChain 从入门到实战(A级,旧课100集版)— 96-97 集(检索器介绍与不同检索策略):https://www.bilibili.com/video/BV1ZppNzHEY4?p=96 (集号?p=N;2026-12-29 B站接口逐P核验;atguigu官网 https://www.atguigu.com/video/346/ 仅作目录速查)
+- 主教材:尚硅谷 LangChain 从入门到实战(A级,旧课100集版)— 95-97 集(向量库的多种检索方法、检索器介绍与不同检索策略):https://www.bilibili.com/video/BV1ZppNzHEY4?p=95 (集号?p=N;2026-12-29 B站接口逐P核验,2026-12-31 接口复核;atguigu官网 https://www.atguigu.com/video/346/ 仅作目录速查)
 - 官方文档速查:Chroma Getting Started(query_texts/n_results/distances 返回示例)https://docs.trychroma.com/docs/overview/getting-started ;Collection 参考(query 参数)https://docs.trychroma.com/reference/python/collection ;LangChain「Build a semantic search engine」的 Use retrievers 节 https://docs.langchain.com/oss/python/langchain/knowledge-base.md ;Retriever 集成索引 https://docs.langchain.com/oss/python/integrations/retrievers/index.md ;检索词"向量检索 topK 相似度 中文"、"retriever as_retriever 用法"。
 - 概念补充:Datawhale LLM 入门教程(A级)— C4/5 检索 https://datawhalechina.github.io/llm-cookbook/C4/5.%20检索%20Retrieval.md (概念参考,示例为旧版 LangChain 写法)
 - ⚠ 勿顺翻:Chroma 的 where 元数据过滤、LangChain 的 retrieval-optimization(混合检索/重排 rerank)与 knowledge-base 后半段均属进阶/第08周;Datawhale C4/6 问答属明天(Day47)、C4/7 聊天属后续——想试请放 day46/beyond/
@@ -569,7 +572,7 @@ print(resp.json()["answer"])                       # 平台已完成 RAG,这里�
 - LangChain:模型封装(国产大模型接入 ChatDeepSeek/ChatQwen/ChatOpenAI)、ChatPromptTemplate(from_template/from_messages)、输出解析器 StrOutputParser
 - LCEL:`|` 管道组合(Runnable),chain.invoke 一次跑完"填模板→模型→解析"
 - 文档加载与切分:Document Loader、RecursiveCharacterTextSplitter(langchain_text_splitters)、chunk_size/chunk_overlap;内置聚合 sum(day44 增补·实战必需:extra 求平均片段长度,与 len 同族)
-- 向量数据库:embedding(文本→向量,Chroma 默认内置函数/国产 API)、Chroma 建库/写入(create_collection/add/count)、重复 id 的 DuplicateIDError、持久化 PersistentClient vs 内存客户端、query 检索返回结构(documents/distances/ids)、相似度/距离、topK(n_results);Milvus/Faiss 定位认知
+- 向量数据库:embedding(文本→向量,Chroma 默认内置函数/国产 API)、Chroma 建库/写入(create_collection/add/count)、get(include)/peek 取回记录与向量、重复 id 行为随版本而异(当日实测为准,见官方 Add Data 页 Behaviors 节)、持久化 PersistentClient vs 内存客户端、query 检索返回结构(documents/distances/ids)、相似度/距离、topK(n_results);Milvus/Faiss 定位认知
 - RAG 全链路:文档加载→切分(chunk_size/chunk_overlap)→向量化→检索(retriever)→拼 context→基于资料生成(降低幻觉)
 - Dify/Coze 入门:低代码可视化搭 RAG 应用、发布获取 HTTP API(完整端点=基地址+/chat-messages)、用 requests 调用
 - 【超前】识别项(不要求掌握):引用雏形(回答可回溯来源,正式引用标注第08周首教)
